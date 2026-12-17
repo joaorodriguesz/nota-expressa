@@ -5,9 +5,13 @@ import type { TextModel } from './textModel';
 
 const MODEL_URL =
   'https://huggingface.co/bartowski/Qwen_Qwen3-0.6B-GGUF/resolve/main/Qwen_Qwen3-0.6B-Q4_K_M.gguf';
-const MAX_TOKENS = 200;
+const MAX_TOKENS = 400;
+const TIMEOUT_MS = 15_000;
 
-export const MODEL_SIZE_LABEL = '480 MB';
+export const MODEL_INFO = {
+  size: '480 MB',
+  where: 'Ela roda no próprio celular, sem internet.',
+};
 
 const modelFile = () => new File(new Directory(Paths.document, 'models'), 'qwen3-0.6b-q4.gguf');
 const partialFile = () => new File(new Directory(Paths.cache), 'qwen3-0.6b-q4.part');
@@ -42,6 +46,7 @@ async function load(): Promise<TextModel> {
   const { initLlama } = await import('llama.rn');
   const context = await initLlama({ model: modelFile().uri, n_ctx: 1024, n_gpu_layers: 99 });
   return {
+    timeoutMs: TIMEOUT_MS,
     async complete(prompt, schema) {
       const { text } = await context.completion({
         messages: [{ role: 'user', content: prompt }],

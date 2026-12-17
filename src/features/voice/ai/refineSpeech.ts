@@ -1,95 +1,159 @@
-import { soundsLike } from '@/shared/utils/similarity';
+import type { CatalogService, Template } from '@/features/templates/domain/template';
 import { fold } from '@/shared/utils/text';
 
 import type { ParsedItem } from '../parser/extractItems';
 import { wordsToDigits } from '../parser/numbers';
 import type { ParsedSpeech } from '../parser/parseSpeech';
+import { applyCatalog, matchService } from '../parser/serviceMatcher';
 import type { TextModel } from './textModel';
 
-/** Past this, waiting costs more than typing the missing piece. */
-const TIMEOUT_MS = 8000;
+interface SuggestedItem {
+  service: string;
+  quantity: number;
+  reais: number;
+}
 
 interface Suggestion {
   client: string;
-  prices: { service: string; reais: number }[];
+  items: SuggestedItem[];
 }
 
 const SCHEMA = {
   type: 'object',
   properties: {
     client: { type: 'string' },
-    prices: {
+    items: {
       type: 'array',
       items: {
         type: 'object',
-        properties: { service: { type: 'string' }, reais: { type: 'number' } },
-        required: ['service', 'reais'],
+        properties: {
+          service: { type: 'string' },
+          quantity: { type: 'number' },
+          reais: { type: 'number' },
+        },
+        required: ['service', 'quantity', 'reais'],
       },
     },
   },
-  required: ['client', 'prices'],
+  required: ['client', 'items'],
 };
 
-const isDoubtful = (item: ParsedItem) => item.issue === 'missing-price';
+/** A service name this long, or with a verb in it, is a whole sentence the rules could not split. */
+const MAX_NAME_WORDS = 6;
+const SENTENCE_WORD =
+  /(?<![a-z])(?:vai|vou|quer|queria|fica|ficou|custa|cobrar|cobro|faz|fazer|aquel[ea]|el[ea]|del[ea]|e)(?![a-z])/;
 
-export const hasDoubts = (speech: ParsedSpeech): boolean =>
-  !speech.clientName || speech.items.some(isDoubtful);
+const isSentence = (item: ParsedItem, services: CatalogService[]): boolean => {
+  if (matchService(item.name, services)?.isWholeName) return false;
+  const name = item.name.toLowerCase();
+  return (
+    name.split(/\s+/).length > MAX_NAME_WORDS ||
+    SENTENCE_WORD.test(fold(name.replace(/\se\s/g, ' '))) ||
+    /\sé\s/.test(name)
+  );
+};
 
-const buildPrompt = (transcript: string, speech: ParsedSpeech): string =>
+type Services = Pick<Template, 'services'>;
+
+/** True when the speech was too loose for the rules, which is when the model is worth the wait. */
+export const hasDoubts = (speech: ParsedSpeech, { services }: Services): boolean =>
+  !speech.clientName ||
+  speech.items.length === 0 ||
+  speech.items.some((item) => item.issue !== undefined || isSentence(item, services));
+
+const buildPrompt = (transcript: string, { services }: Services): string =>
   [
-    'Fala de um prestador de serviço montando um orçamento:',
-    `"${transcript}"`,
-    'Responda só com o que foi dito. Se não foi dito, use "" no cliente e 0 no preço.',
-    'client: nome do cliente.',
-    `prices: preço em reais de cada um destes serviços: ${speech.items
-      .filter(isDoubtful)
-      .map((item) => item.name)
-      .join('; ')}`,
+    'Um prestador de serviço ditou um orçamento. Extraia os dados e responda só com JSON:',
+    '{"client": "nome do cliente", "items": [{"service": "nome do serviço", "quantity": 1, "reais": 120}]}',
+    'Regras:',
+    '- Use só o que foi dito. Cliente não dito: "". Preço não dito: 0. Nunca calcule nem invente preço.',
+    '- reais é o preço de cada unidade. quantity é 1 quando não for dita.',
+    '- O carro, a placa, o telefone, o prazo, o pagamento e o desconto não são serviços.',
+    `- Se o serviço for um destes, use o nome igual: ${services.map((service) => service.name).join('; ')}.`,
+    '- Se não for, use poucas palavras ditas pela pessoa.',
+    `Fala: """${transcript}"""`,
   ].join('\n');
+
+const isSuggestedItem = (value: unknown): value is SuggestedItem => {
+  const item = value as Partial<SuggestedItem> | null;
+  return (
+    typeof item?.service === 'string' &&
+    item.service.trim() !== '' &&
+    typeof item.reais === 'number' &&
+    typeof item.quantity === 'number'
+  );
+};
 
 function parseSuggestion(json: string): Suggestion | null {
   try {
-    const value = JSON.parse(json) as Partial<Suggestion>;
+    const value = JSON.parse(json) as Partial<Record<keyof Suggestion, unknown>>;
     return {
       client: typeof value.client === 'string' ? value.client.trim() : '',
-      prices: Array.isArray(value.prices) ? value.prices : [],
+      items: Array.isArray(value.items) ? value.items.filter(isSuggestedItem) : [],
     };
   } catch {
     return null;
   }
 }
 
-/** Small models make things up, so nothing is accepted unless the user really said it. */
+/** Models make things up, so nothing is accepted unless the user really said it. */
 function wasSaid(transcript: string) {
   const words = new Set(fold(wordsToDigits(transcript)).match(/[a-z]+|\d[\d.,]*\d|\d/g));
-  const amounts = [...words].map((word) => Number(word.replace(/\./g, '').replace(',', '.')));
+  const numbers = new Set(
+    [...words].map((word) => Number(word.replace(/\./g, '').replace(',', '.'))),
+  );
   return {
-    name: (name: string) => name.split(/\s+/).every((word) => words.has(fold(word))),
-    amount: (reais: number) => reais > 0 && amounts.includes(reais),
+    words: (text: string) => (fold(text).match(/[a-z]+/g) ?? []).every((word) => words.has(word)),
+    number: (value: number) => numbers.has(value),
   };
 }
 
+function toItems(
+  suggested: SuggestedItem[],
+  transcript: string,
+  services: CatalogService[],
+): ParsedItem[] | null {
+  const said = wasSaid(transcript);
+  const isTrustworthy = ({ service, quantity, reais }: SuggestedItem) =>
+    (said.words(service) || services.some(({ name }) => fold(name) === fold(service))) &&
+    (reais === 0 || said.number(reais)) &&
+    (quantity === 1 || said.number(quantity));
+  if (suggested.length === 0 || !suggested.every(isTrustworthy)) return null;
+
+  return suggested.map(({ service, quantity, reais }) =>
+    applyCatalog(
+      {
+        name: service.charAt(0).toUpperCase() + service.slice(1),
+        details: '',
+        quantity,
+        unit: '',
+        unitPrice: Math.round(reais * 100),
+        issue: reais === 0 ? 'missing-price' : 'ai-suggestion',
+      },
+      services,
+    ),
+  );
+}
+
+/** The model may not drop a price the rules had already found. */
+const keepsPrices = (before: ParsedItem[], after: ParsedItem[]): boolean =>
+  before.every(
+    (item) => item.unitPrice === 0 || after.some((other) => other.unitPrice === item.unitPrice),
+  );
+
 function applySuggestion(
   speech: ParsedSpeech,
-  suggestion: Suggestion,
+  { client, items: suggested }: Suggestion,
   transcript: string,
+  { services }: Services,
 ): ParsedSpeech {
-  const said = wasSaid(transcript);
-  const { client, prices } = suggestion;
+  const isClientSaid = client !== '' && wasSaid(transcript).words(client);
+  const needsItems = hasDoubts({ ...speech, clientName: 'known' }, { services });
+  const items = needsItems ? toItems(suggested, transcript, services) : null;
   return {
     ...speech,
-    clientName: speech.clientName ?? (client && said.name(client) ? client : null),
-    items: speech.items.map((item) => {
-      if (!isDoubtful(item)) return item;
-      const match = prices.find(
-        ({ service, reais }) =>
-          typeof service === 'string' && soundsLike(service, item.name) && said.amount(reais),
-      );
-      // Still flagged: a price found by the model is a hint for the user to confirm.
-      return match
-        ? { ...item, unitPrice: Math.round(match.reais * 100), issue: 'ambiguous-price' as const }
-        : item;
-    }),
+    clientName: isClientSaid ? client : speech.clientName,
+    items: items && keepsPrices(speech.items, items) ? items : speech.items,
   };
 }
 
@@ -107,23 +171,26 @@ async function withTimeout<T>(work: Promise<T>, ms: number): Promise<T | null> {
 }
 
 /**
- * Asks the model only about what the rules could not resolve. Anything that goes
- * wrong returns the original result, so the model can help but never get in the way.
- * The time limit includes loading the model.
+ * Second opinion for loose speech. The rules answer first because they are
+ * instant; the model only reads what they could not split. Anything that goes
+ * wrong returns the original result, so it can help but never get in the way.
  */
 export async function refineSpeech(
   transcript: string,
   speech: ParsedSpeech,
+  template: Services,
   getModel: () => Promise<TextModel | null>,
-  timeoutMs = TIMEOUT_MS,
 ): Promise<ParsedSpeech> {
-  if (!hasDoubts(speech)) return speech;
-  const ask = async () =>
-    (await getModel())?.complete(buildPrompt(transcript, speech), SCHEMA) ?? null;
+  if (!hasDoubts(speech, template)) return speech;
   try {
-    const answer = await withTimeout(ask(), timeoutMs);
+    const model = await getModel();
+    if (!model) return speech;
+    const answer = await withTimeout(
+      model.complete(buildPrompt(transcript, template), SCHEMA),
+      model.timeoutMs,
+    );
     const suggestion = answer === null ? null : parseSuggestion(answer);
-    return suggestion ? applySuggestion(speech, suggestion, transcript) : speech;
+    return suggestion ? applySuggestion(speech, suggestion, transcript, template) : speech;
   } catch {
     return speech;
   }

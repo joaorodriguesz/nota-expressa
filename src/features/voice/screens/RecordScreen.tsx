@@ -16,7 +16,6 @@ import { TextField } from '@/shared/ui/TextField';
 
 import { getLocalModel, isModelInstalled } from '../ai/localModel';
 import { hasDoubts, refineSpeech } from '../ai/refineSpeech';
-import { VoiceAiButton } from '../ai/VoiceAiButton';
 import { HeardChecklist } from '../components/HeardChecklist';
 import { MicButton } from '../components/MicButton';
 import { readFinishCommand } from '../parser/finishCommand';
@@ -60,8 +59,8 @@ export function RecordScreen({ template, quoteId }: RecordScreenProps) {
     if (!text.trim() || isFinishing.current) return;
     isFinishing.current = true;
     const parsed = parseSpeech(text, template);
-    setIsThinking(isModelInstalled() && hasDoubts(parsed));
-    const result = await refineSpeech(text, parsed, getLocalModel);
+    setIsThinking(isModelInstalled() && hasDoubts(parsed, template));
+    const result = await refineSpeech(text, parsed, template, getLocalModel);
     if (quoteId) {
       await completeQuoteFromSpeech(quoteId, result, text);
       router.dismissTo({ pathname: '/quote/[id]', params: { id: quoteId } });
@@ -95,7 +94,7 @@ export function RecordScreen({ template, quoteId }: RecordScreenProps) {
 
   const hasTranscript = transcript.trim() !== '';
   const status = isThinking
-    ? 'A IA está conferindo'
+    ? 'A IA está montando o orçamento'
     : recognition.isListening
       ? 'Diga “finalizar” ou toque'
       : hasTranscript
@@ -165,7 +164,6 @@ export function RecordScreen({ template, quoteId }: RecordScreenProps) {
             volume={recognition.volume}
             onPress={() => void toggleMic()}
           />
-          <VoiceAiButton />
           {hasTranscript && !recognition.isListening ? (
             <Button
               label="Gerar orçamento"

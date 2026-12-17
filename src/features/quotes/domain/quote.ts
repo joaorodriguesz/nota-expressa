@@ -3,7 +3,7 @@ import type { ThemeColor } from '@/shared/theme/theme';
 import type { Cents } from '@/shared/utils/money';
 
 /** Why an item deserves a second look before being sent. */
-export type ItemIssue = 'missing-price' | 'ambiguous-price';
+export type ItemIssue = 'missing-price' | 'ambiguous-price' | 'ai-suggestion';
 
 export interface QuoteItem {
   id: string;

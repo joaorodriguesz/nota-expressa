@@ -102,9 +102,7 @@ export function PreviewScreen({ quote }: { quote: Quote }) {
       ) : (
         toCheck > 0 && (
           <Notice tone="warning" icon="alert-circle-outline" onPress={edit}>
-            {toCheck === 1
-              ? 'Confira o preço de 1 serviço'
-              : `Confira o preço de ${toCheck} serviços`}
+            {toCheck === 1 ? 'Confira 1 serviço' : `Confira ${toCheck} serviços`}
           </Notice>
         )
       )}
