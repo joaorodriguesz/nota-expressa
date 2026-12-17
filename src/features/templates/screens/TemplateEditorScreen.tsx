@@ -121,7 +121,6 @@ export function TemplateEditorScreen({ template, isNew }: TemplateEditorScreenPr
                   label={FIELD_CATALOG[key].label}
                   icon="plus"
                   variant="secondary"
-                  style={styles.chip}
                   onPress={() => change({ fields: [...draft.fields, fieldFromCatalog(key)] })}
                 />
               ))}
@@ -225,5 +224,4 @@ export function TemplateEditorScreen({ template, isNew }: TemplateEditorScreenPr
 const styles = StyleSheet.create({
   suggestions: { gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm + 2 },
-  chip: { minHeight: 52 },
 });

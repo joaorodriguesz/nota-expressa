@@ -10,7 +10,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, spacing, TOUCH_TARGET } from '@/shared/theme/theme';
+import { useDisplay } from '@/shared/theme/display';
+import { colors, spacing } from '@/shared/theme/theme';
 
 import { AppText } from './AppText';
 import { Icon } from './Icon';
@@ -61,9 +62,10 @@ export function BackButton({
   label?: string;
 }) {
   const router = useRouter();
+  const { touch } = useDisplay();
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
   return (
-    <Pressable role="button" onPress={goBack} style={styles.back}>
+    <Pressable role="button" onPress={goBack} style={[styles.back, { minHeight: touch }]}>
       <Icon name="arrow-left" color={color} />
       <AppText variant="button" color={color}>
         {label}
@@ -85,7 +87,8 @@ const styles = StyleSheet.create({
   },
   footer: {
     width: '100%',
-    padding: spacing.lg,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
     gap: spacing.sm,
     backgroundColor: colors.paper,
     borderTopWidth: 1,
@@ -93,7 +96,6 @@ const styles = StyleSheet.create({
   },
   back: {
     alignSelf: 'flex-start',
-    minHeight: TOUCH_TARGET,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,

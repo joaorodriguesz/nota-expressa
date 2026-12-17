@@ -1,8 +1,11 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { useProfile } from '@/features/profile/profileStore';
 import { openInWhatsApp, sharePdf } from '@/features/sharing/shareQuote';
+import { useDisplay } from '@/shared/theme/display';
+import { spacing } from '@/shared/theme/theme';
 import { AppText } from '@/shared/ui/AppText';
 import { Button } from '@/shared/ui/Button';
 import { ConfirmSheet } from '@/shared/ui/ConfirmSheet';
@@ -24,6 +27,7 @@ interface Attempt {
 export function PreviewScreen({ quote }: { quote: Quote }) {
   const router = useRouter();
   const profile = useProfile();
+  const { isLarge } = useDisplay();
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [hasFailed, setHasFailed] = useState(false);
@@ -68,15 +72,16 @@ export function PreviewScreen({ quote }: { quote: Quote }) {
             onPress={() => router.dismissTo('/')}
           />
         ) : (
-          <>
+          <View style={[styles.actions, isLarge && styles.stacked]}>
+            <Button label="Mudar algo" icon="pencil" variant="secondary" onPress={edit} />
             <Button
-              label="Enviar PDF no WhatsApp"
+              label="Enviar PDF"
               icon="whatsapp"
               disabled={isBusy || quote.items.length === 0}
               onPress={() => void send('pdf')}
+              style={!isLarge && styles.main}
             />
-            <Button label="Mudar algo" icon="pencil" variant="secondary" onPress={edit} />
-          </>
+          </View>
         )
       }
     >
@@ -137,3 +142,9 @@ export function PreviewScreen({ quote }: { quote: Quote }) {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  actions: { flexDirection: 'row', gap: spacing.sm },
+  stacked: { flexDirection: 'column-reverse' },
+  main: { flex: 1 },
+});

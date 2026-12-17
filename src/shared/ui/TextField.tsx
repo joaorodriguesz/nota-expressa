@@ -1,7 +1,8 @@
 import { useId, useState } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
-import { colors, radius, spacing, textVariants, TOUCH_TARGET } from '@/shared/theme/theme';
+import { useDisplay } from '@/shared/theme/display';
+import { colors, radius, spacing } from '@/shared/theme/theme';
 
 import { AppText } from './AppText';
 
@@ -14,6 +15,7 @@ interface TextFieldProps extends Omit<TextInputProps, 'style'> {
 
 export function TextField({ label, hint, highlighted, multiline, ...props }: TextFieldProps) {
   const [isFocused, setIsFocused] = useState(false);
+  const { text, touch, outline, scale } = useDisplay();
   const labelId = useId();
   return (
     <View style={styles.wrapper}>
@@ -37,6 +39,12 @@ export function TextField({ label, hint, highlighted, multiline, ...props }: Tex
         }}
         style={[
           styles.input,
+          {
+            fontFamily: text.body.fontFamily,
+            fontSize: text.body.fontSize,
+            minHeight: multiline ? scale(72) : touch,
+            borderColor: outline,
+          },
           multiline && styles.multiline,
           highlighted && styles.highlighted,
           isFocused && styles.focused,
@@ -54,18 +62,14 @@ export function TextField({ label, hint, highlighted, multiline, ...props }: Tex
 const styles = StyleSheet.create({
   wrapper: { gap: spacing.xs + 2 },
   input: {
-    ...textVariants.body,
-    lineHeight: undefined,
-    minHeight: TOUCH_TARGET - 4,
     color: colors.ink,
     backgroundColor: colors.paper,
-    borderWidth: 1.5,
-    borderColor: colors.outline,
+    borderWidth: 1,
     borderRadius: radius.control,
-    paddingHorizontal: spacing.md + 2,
-    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm + 2,
   },
-  multiline: { minHeight: 96, textAlignVertical: 'top' },
+  multiline: { textAlignVertical: 'top' },
   highlighted: { borderColor: colors.warning, backgroundColor: colors.warningTint },
   focused: { borderColor: colors.link },
 });

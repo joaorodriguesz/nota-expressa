@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { useDisplay } from '@/shared/theme/display';
 import { colors, radius, spacing } from '@/shared/theme/theme';
 
 import { AppText } from './AppText';
@@ -13,6 +14,7 @@ interface ChoiceProps<T extends string> {
 }
 
 export function Choice<T extends string>({ label, options, value, onChange }: ChoiceProps<T>) {
+  const { touch } = useDisplay();
   return (
     <View role="radiogroup" aria-label={label} style={styles.group}>
       {options.map((option) => {
@@ -23,7 +25,7 @@ export function Choice<T extends string>({ label, options, value, onChange }: Ch
             role="radio"
             aria-checked={isSelected}
             onPress={() => onChange(option.value)}
-            style={[styles.option, isSelected && styles.selected]}
+            style={[styles.option, { minHeight: touch - 6 }, isSelected && styles.selected]}
           >
             <AppText
               variant="label"
@@ -47,6 +49,7 @@ interface SwatchesProps<T extends string> {
 }
 
 export function Swatches<T extends string>({ label, options, value, onChange }: SwatchesProps<T>) {
+  const { scale } = useDisplay();
   return (
     <View style={styles.swatchField}>
       <AppText variant="label">{label}</AppText>
@@ -60,13 +63,13 @@ export function Swatches<T extends string>({ label, options, value, onChange }: 
             onPress={() => onChange(option.value)}
             style={[
               styles.swatch,
-              { backgroundColor: option.color },
+              { width: scale(40), height: scale(40), backgroundColor: option.color },
               option.value === value && styles.swatchSelected,
             ]}
           >
             {option.value === value && (
               <View style={styles.check}>
-                <Icon name="check-bold" size={20} color={colors.onDark} />
+                <Icon name="check-bold" size={14} color={colors.onDark} />
               </View>
             )}
           </Pressable>
@@ -83,7 +86,6 @@ const styles = StyleSheet.create({
   },
   option: {
     flex: 1,
-    minHeight: 52,
     justifyContent: 'center',
     paddingHorizontal: spacing.xs,
     borderRadius: radius.control,
@@ -93,8 +95,6 @@ const styles = StyleSheet.create({
   swatchField: { gap: spacing.sm },
   swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   swatch: {
-    width: 52,
-    height: 52,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.round,

@@ -57,5 +57,5 @@ const styles = StyleSheet.create({
     borderTopRightRadius: radius.sheet,
     overflow: 'hidden',
   },
-  content: { padding: spacing.xl, gap: spacing.lg },
+  content: { padding: spacing.lg + 4, gap: spacing.lg },
 });

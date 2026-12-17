@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { Image, StyleSheet } from 'react-native';
 
 import logo from '@assets/logo-mark.png';
+import { LargeDisplaySwitch } from '@/features/settings/LargeDisplaySwitch';
 import { AppText } from '@/shared/ui/AppText';
 import { Button } from '@/shared/ui/Button';
 import { Screen } from '@/shared/ui/Screen';
@@ -40,8 +41,9 @@ export function WelcomeScreen() {
       </AppText>
       <AppText>Você preenche uma vez e aparece em todos os orçamentos. O resto é só falar.</AppText>
       <ProfileForm />
+      <LargeDisplaySwitch />
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({ logo: { width: 112, height: 88 } });
+const styles = StyleSheet.create({ logo: { width: 84, height: 66 } });

@@ -1,4 +1,4 @@
-# Nota Expressa
+# Orçamento Expresso
 
 Orçamentos por voz: toque em **Gerar orçamento**, fale, diga "finalizar", confira a prévia e envie o PDF pelo WhatsApp. Feito com React Native e Expo (SDK 58). Tudo fica salvo no próprio celular.
 
@@ -38,6 +38,7 @@ src/
     voice/      Reconhecimento, interpretação e avaliação da fala
     sharing/    PDF, mensagem e WhatsApp
     profile/    Dados da empresa
+    settings/   Ajustes: empresa e tamanho da tela
   shared/     Componentes visuais, tema, armazenamento e utilitários
 ```
 

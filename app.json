@@ -1,19 +1,19 @@
 {
   "expo": {
-    "name": "Nota Expressa",
-    "slug": "express-note",
-    "scheme": "expressnote",
+    "name": "Orçamento Expresso",
+    "slug": "express-quote",
+    "scheme": "expressquote",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "bundleIdentifier": "com.joaorodriguesz.expressnote",
+      "bundleIdentifier": "com.joaorodriguesz.expressquote",
       "supportsTablet": true,
       "infoPlist": { "CFBundleDevelopmentRegion": "pt-BR" }
     },
     "android": {
-      "package": "com.joaorodriguesz.expressnote",
+      "package": "com.joaorodriguesz.expressquote",
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -32,8 +32,8 @@
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "A Nota Expressa usa o microfone para ouvir o orçamento que você fala.",
-          "speechRecognitionPermission": "A Nota Expressa transforma sua fala em texto para montar o orçamento.",
+          "microphonePermission": "O Orçamento Expresso usa o microfone para ouvir o orçamento que você fala.",
+          "speechRecognitionPermission": "O Orçamento Expresso transforma sua fala em texto para montar o orçamento.",
           "androidSpeechServicePackages": ["com.google.android.googlequicksearchbox"]
         }
       ]

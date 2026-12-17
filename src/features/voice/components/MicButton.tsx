@@ -2,10 +2,11 @@ import * as Haptics from 'expo-haptics';
 import { useEffect, useState } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, View } from 'react-native';
 
+import { useDisplay } from '@/shared/theme/display';
 import { colors, radius } from '@/shared/theme/theme';
 import { Icon } from '@/shared/ui/Icon';
 
-const SIZE = 112;
+const SIZE = 80;
 const MAX_GROWTH = 0.45;
 
 interface MicButtonProps {
@@ -16,6 +17,8 @@ interface MicButtonProps {
 }
 
 export function MicButton({ isListening, volume, onPress }: MicButtonProps) {
+  const { scale: sized } = useDisplay();
+  const size = sized(SIZE);
   const [scale] = useState(() => new Animated.Value(1));
 
   useEffect(() => {
@@ -33,33 +36,33 @@ export function MicButton({ isListening, volume, onPress }: MicButtonProps) {
   };
 
   return (
-    <View style={styles.area}>
-      <Animated.View style={[styles.ring, { transform: [{ scale }] }]} />
+    <View style={[styles.area, { width: size * 1.5, height: size * 1.5 }]}>
+      <Animated.View style={[styles.ring, { width: size, height: size, transform: [{ scale }] }]} />
       <Pressable
         role="button"
         aria-label={isListening ? 'Terminei de falar' : 'Tocar para falar'}
         onPress={press}
-        style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+        style={({ pressed }) => [
+          styles.button,
+          { width: size, height: size },
+          pressed && styles.pressed,
+        ]}
       >
-        <Icon name={isListening ? 'check-bold' : 'microphone'} size={54} color={colors.onMic} />
+        <Icon name={isListening ? 'check-bold' : 'microphone'} size={38} color={colors.onMic} />
       </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  area: { width: SIZE * 1.5, height: SIZE * 1.5, alignItems: 'center', justifyContent: 'center' },
+  area: { alignItems: 'center', justifyContent: 'center' },
   ring: {
     position: 'absolute',
-    width: SIZE,
-    height: SIZE,
     borderRadius: radius.round,
     backgroundColor: colors.brand,
     opacity: 0.25,
   },
   button: {
-    width: SIZE,
-    height: SIZE,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.round,

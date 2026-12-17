@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { colors, radius, spacing, TOUCH_TARGET } from '@/shared/theme/theme';
+import { useDisplay } from '@/shared/theme/display';
+import { colors, radius, spacing } from '@/shared/theme/theme';
 
 import { AppText } from './AppText';
 import { Icon, type IconName } from './Icon';
@@ -21,6 +22,7 @@ interface NoticeProps {
 
 /** Short message that may also lead somewhere when tapped. */
 export function Notice({ tone, icon, children, onPress }: NoticeProps) {
+  const { touch } = useDisplay();
   const { background, text } = tones[tone];
   const content = (
     <>
@@ -31,7 +33,7 @@ export function Notice({ tone, icon, children, onPress }: NoticeProps) {
       {onPress && <Icon name="chevron-right" color={text} />}
     </>
   );
-  const style = [styles.base, { backgroundColor: background }];
+  const style = [styles.base, { minHeight: touch, backgroundColor: background }];
   return onPress ? (
     <Pressable role="button" onPress={onPress} style={style}>
       {content}
@@ -43,11 +45,10 @@ export function Notice({ tone, icon, children, onPress }: NoticeProps) {
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: TOUCH_TARGET,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    padding: spacing.md + 2,
+    padding: spacing.md,
     borderRadius: radius.control,
   },
   text: { flex: 1 },

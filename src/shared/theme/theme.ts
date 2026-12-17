@@ -18,7 +18,9 @@ export const colors = {
   heroFrom: '#EAFBEF',
   heroTo: '#C4F1C9',
   line: '#E4E8EE',
-  /** Input borders, dark enough to be seen by everyone. */
+  /** Thin outline of inputs and secondary buttons. */
+  outlineSoft: '#CDD3DC',
+  /** The same outline on the large display, dark enough to be seen by everyone. */
   outline: '#858E9C',
   success: '#0E6B2C',
   successTint: '#D2F5D8',
@@ -51,26 +53,23 @@ export const fonts = {
   extraBold: 'PlusJakartaSans_800ExtraBold',
 } as const;
 
-/** Nothing the user must read goes below 14, and body text stays at 17 for tired eyes. */
+/** Sizes of the standard display. The large one, in display.ts, is derived from these. */
 export const textVariants = {
-  hero: { fontFamily: fonts.extraBold, fontSize: 30, lineHeight: 36 },
-  title: { fontFamily: fonts.extraBold, fontSize: 26, lineHeight: 32 },
-  heading: { fontFamily: fonts.bold, fontSize: 20, lineHeight: 26 },
-  button: { fontFamily: fonts.bold, fontSize: 18, lineHeight: 24 },
-  body: { fontFamily: fonts.medium, fontSize: 17, lineHeight: 25 },
-  bodyBold: { fontFamily: fonts.bold, fontSize: 17, lineHeight: 25 },
-  label: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 21 },
-  small: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 21 },
-  badge: { fontFamily: fonts.bold, fontSize: 14, lineHeight: 19 },
+  hero: { fontFamily: fonts.extraBold, fontSize: 24, lineHeight: 30 },
+  title: { fontFamily: fonts.extraBold, fontSize: 20, lineHeight: 26 },
+  heading: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 22 },
+  button: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 20 },
+  body: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 21 },
+  bodyBold: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 21 },
+  label: { fontFamily: fonts.bold, fontSize: 13, lineHeight: 18 },
+  small: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 18 },
+  badge: { fontFamily: fonts.bold, fontSize: 12, lineHeight: 16 },
 } as const;
 
 export type TextVariant = keyof typeof textVariants;
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 
-export const radius = { control: 14, card: 18, sheet: 26, round: 999 } as const;
+export const radius = { control: 10, card: 14, sheet: 20, round: 999 } as const;
 
 export const shadow = '0 3px 12px rgba(18, 22, 29, 0.06)';
-
-/** Minimum height of anything tappable. */
-export const TOUCH_TARGET = 60;

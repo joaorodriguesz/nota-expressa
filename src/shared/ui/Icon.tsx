@@ -1,6 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import type { ComponentProps } from 'react';
 
+import { useDisplay } from '@/shared/theme/display';
 import { colors } from '@/shared/theme/theme';
 
 export type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
@@ -12,6 +13,7 @@ interface IconProps {
 }
 
 /** Always decorative: every action in the app also has a written label. */
-export function Icon({ name, size = 26, color = colors.ink }: IconProps) {
-  return <MaterialCommunityIcons name={name} size={size} color={color} aria-hidden />;
+export function Icon({ name, size = 20, color = colors.ink }: IconProps) {
+  const { scale } = useDisplay();
+  return <MaterialCommunityIcons name={name} size={scale(size)} color={color} aria-hidden />;
 }

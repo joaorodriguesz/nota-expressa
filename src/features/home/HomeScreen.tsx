@@ -9,7 +9,8 @@ import type { Quote } from '@/features/quotes/domain/quote';
 import { useQuotes } from '@/features/quotes/quoteStore';
 import type { Template } from '@/features/templates/domain/template';
 import { useTemplates } from '@/features/templates/templateStore';
-import { colors, radius, shadow, spacing, themeColors, TOUCH_TARGET } from '@/shared/theme/theme';
+import { useDisplay } from '@/shared/theme/display';
+import { colors, radius, shadow, spacing, themeColors } from '@/shared/theme/theme';
 import { AppText } from '@/shared/ui/AppText';
 import { Button } from '@/shared/ui/Button';
 import { GradientFill } from '@/shared/ui/GradientFill';
@@ -27,6 +28,7 @@ function lastUsed(templates: Template[], quotes: Quote[]): Template | undefined 
 
 export function HomeScreen() {
   const router = useRouter();
+  const { scale } = useDisplay();
   const { hasOnboarded } = useProfile();
   const quotes = useQuotes();
   const templates = useTemplates();
@@ -49,7 +51,7 @@ export function HomeScreen() {
           accessibilityIgnoresInvertColors
         />
         <AppText variant="heading" style={styles.fill}>
-          Nota Expressa
+          Orçamento Expresso
         </AppText>
       </View>
 
@@ -63,8 +65,8 @@ export function HomeScreen() {
             style={({ pressed }) => [styles.generate, pressed && styles.pressed]}
           >
             <GradientFill from={colors.heroFrom} to={colors.heroTo} />
-            <View style={styles.mic}>
-              <Icon name="microphone" size={60} color={colors.onMic} />
+            <View style={[styles.mic, { width: scale(84), height: scale(84) }]}>
+              <Icon name="microphone" size={40} color={colors.onMic} />
             </View>
             <AppText variant="hero" align="center">
               Gerar orçamento
@@ -125,12 +127,14 @@ interface TemplateRowProps {
 }
 
 function TemplateRow({ template, action, isSelected, onPress }: TemplateRowProps) {
+  const { touch } = useDisplay();
   return (
     <Pressable
       role="button"
       onPress={onPress}
       style={({ pressed }) => [
         styles.template,
+        { minHeight: touch },
         action ? { backgroundColor: themeColors[template.color].soft } : styles.option,
         isSelected && styles.optionSelected,
         pressed && styles.pressed,
@@ -148,25 +152,22 @@ function TemplateRow({ template, action, isSelected, onPress }: TemplateRowProps
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  logo: { width: 52, height: 42 },
+  logo: { width: 40, height: 32 },
   generate: {
     alignItems: 'center',
-    gap: spacing.md,
-    paddingVertical: spacing.xxl,
+    gap: spacing.sm,
+    paddingVertical: spacing.xl + 4,
     paddingHorizontal: spacing.lg,
     borderRadius: radius.sheet,
     overflow: 'hidden',
   },
   mic: {
-    width: 112,
-    height: 112,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.round,
     backgroundColor: colors.mic,
   },
   template: {
-    minHeight: TOUCH_TARGET + 4,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,

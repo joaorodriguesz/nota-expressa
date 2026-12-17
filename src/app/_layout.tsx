@@ -8,6 +8,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 
 import { hydrateStores } from '@/shared/storage/hydrateStores';
+import { displayStore } from '@/shared/theme/display';
 import { colors } from '@/shared/theme/theme';
 import { profileStore } from '@/features/profile/profileStore';
 import { quoteStore } from '@/features/quotes/quoteStore';
@@ -25,7 +26,9 @@ export default function RootLayout() {
   const isReady = storesReady && (fontsLoaded || fontsError !== null);
 
   useEffect(() => {
-    void hydrateStores([templateStore, quoteStore, profileStore]).then(() => setStoresReady(true));
+    void hydrateStores([templateStore, quoteStore, profileStore, displayStore]).then(() =>
+      setStoresReady(true),
+    );
   }, []);
 
   useEffect(() => {

@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, radius, spacing, TOUCH_TARGET } from '@/shared/theme/theme';
+import { useDisplay } from '@/shared/theme/display';
+import { colors, radius, spacing } from '@/shared/theme/theme';
 
 import { AppText } from './AppText';
 import { Icon, type IconName } from './Icon';
@@ -9,14 +10,14 @@ type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger';
 
 const palette: Record<
   ButtonVariant,
-  { background: string; pressed: string; text: string; border?: string }
+  { background: string; pressed: string; text: string; isOutlined?: boolean }
 > = {
   primary: { background: colors.brand, pressed: colors.brandPressed, text: colors.onBrand },
   secondary: {
     background: colors.paper,
     pressed: colors.brandTint,
     text: colors.ink,
-    border: colors.outline,
+    isOutlined: true,
   },
   quiet: { background: 'transparent', pressed: colors.brandTint, text: colors.link },
   danger: { background: 'transparent', pressed: colors.dangerTint, text: colors.danger },
@@ -39,6 +40,7 @@ export function Button({
   disabled,
   style,
 }: ButtonProps) {
+  const { touch, outline } = useDisplay();
   const tone = palette[variant];
   return (
     <Pressable
@@ -47,8 +49,9 @@ export function Button({
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
+        { minHeight: touch },
         { backgroundColor: pressed ? tone.pressed : tone.background },
-        tone.border ? { borderWidth: 1.5, borderColor: tone.border } : null,
+        tone.isOutlined && { borderWidth: 1, borderColor: outline },
         disabled && styles.disabled,
         style,
       ]}
@@ -63,13 +66,12 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: TOUCH_TARGET,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing.sm + 2,
+    gap: spacing.sm,
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
+    paddingVertical: spacing.sm,
     borderRadius: radius.control,
   },
   disabled: { opacity: 0.45 },

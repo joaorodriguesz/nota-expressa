@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { colors, spacing, TOUCH_TARGET } from '@/shared/theme/theme';
+import { useDisplay } from '@/shared/theme/display';
+import { colors, spacing } from '@/shared/theme/theme';
 import { AppText } from '@/shared/ui/AppText';
 import { Icon } from '@/shared/ui/Icon';
 import { formatMoney } from '@/shared/utils/money';
@@ -16,6 +17,7 @@ interface TotalsProps {
 }
 
 export function Totals({ quote, onEditDiscount, accent }: TotalsProps) {
+  const { touch } = useDisplay();
   const discount = discountAmount(quote.items, quote.discount);
   const percent =
     quote.discount?.kind === 'percent'
@@ -25,12 +27,16 @@ export function Totals({ quote, onEditDiscount, accent }: TotalsProps) {
     <View>
       {discount > 0 && <Line label="Subtotal" value={formatMoney(subtotal(quote.items))} />}
       {onEditDiscount ? (
-        <Pressable role="button" onPress={onEditDiscount} style={styles.discount}>
+        <Pressable
+          role="button"
+          onPress={onEditDiscount}
+          style={[styles.discount, { minHeight: touch }]}
+        >
           <AppText variant="bodyBold" color={colors.link} style={styles.fill}>
             {discount > 0 ? `Desconto${percent}` : 'Dar desconto'}
           </AppText>
           {discount > 0 && <AppText variant="bodyBold">- {formatMoney(discount)}</AppText>}
-          <Icon name={discount > 0 ? 'pencil' : 'plus'} size={22} color={colors.link} />
+          <Icon name={discount > 0 ? 'pencil' : 'plus'} size={17} color={colors.link} />
         </Pressable>
       ) : (
         discount > 0 && <Line label={`Desconto${percent}`} value={`- ${formatMoney(discount)}`} />
@@ -60,7 +66,6 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   line: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.sm },
   discount: {
-    minHeight: TOUCH_TARGET,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,

@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { colors, radius, spacing, TOUCH_TARGET } from '@/shared/theme/theme';
+import { useDisplay } from '@/shared/theme/display';
+import { colors, radius, spacing } from '@/shared/theme/theme';
 import { AppText } from '@/shared/ui/AppText';
 import { Icon } from '@/shared/ui/Icon';
 import { formatMoney } from '@/shared/utils/money';
@@ -19,6 +20,7 @@ interface ItemRowProps {
 }
 
 export function ItemRow({ item, onPress }: ItemRowProps) {
+  const { touch } = useDisplay();
   const showsQuantity = item.quantity !== 1 || item.unit !== '';
   return (
     <Pressable
@@ -26,6 +28,7 @@ export function ItemRow({ item, onPress }: ItemRowProps) {
       onPress={onPress}
       style={({ pressed }) => [
         styles.row,
+        { minHeight: touch },
         item.issue && styles.withIssue,
         pressed && styles.pressed,
       ]}
@@ -44,18 +47,17 @@ export function ItemRow({ item, onPress }: ItemRowProps) {
         )}
       </View>
       <AppText variant="bodyBold">{formatMoney(itemTotal(item))}</AppText>
-      <Icon name="pencil" size={22} color={colors.link} />
+      <Icon name="pencil" size={17} color={colors.link} />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   row: {
-    minHeight: TOUCH_TARGET,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    paddingVertical: spacing.md,
+    paddingVertical: spacing.sm + 2,
     borderBottomWidth: 1,
     borderBottomColor: colors.line,
   },

@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { colors, radius, spacing, TOUCH_TARGET } from '@/shared/theme/theme';
+import { useDisplay } from '@/shared/theme/display';
+import { colors, radius, spacing } from '@/shared/theme/theme';
 
 import { AppText } from './AppText';
 
@@ -15,6 +16,8 @@ interface UndoBarProps {
 
 /** Undoing is faster and safer than asking "are you sure?" before every removal. */
 export function UndoBar({ message, onUndo, onExpire }: UndoBarProps) {
+  const { touch } = useDisplay();
+
   useEffect(() => {
     const timer = setTimeout(onExpire, VISIBLE_FOR_MS);
     return () => clearTimeout(timer);
@@ -25,7 +28,7 @@ export function UndoBar({ message, onUndo, onExpire }: UndoBarProps) {
       <AppText color={colors.onDark} style={styles.message}>
         {message}
       </AppText>
-      <Pressable role="button" onPress={onUndo} style={styles.action}>
+      <Pressable role="button" onPress={onUndo} style={[styles.action, { minHeight: touch }]}>
         <AppText variant="button" color={colors.onDark}>
           Desfazer
         </AppText>
@@ -43,5 +46,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.ink,
   },
   message: { flex: 1 },
-  action: { minHeight: TOUCH_TARGET, justifyContent: 'center', paddingHorizontal: spacing.lg },
+  action: { justifyContent: 'center', paddingHorizontal: spacing.lg },
 });

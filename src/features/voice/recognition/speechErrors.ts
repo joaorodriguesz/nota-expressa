@@ -3,7 +3,7 @@ const SILENCE_ERRORS = new Set(['no-speech', 'speech-timeout', 'aborted']);
 
 const MESSAGES: Record<string, string> = {
   'not-allowed':
-    'O microfone está bloqueado. Abra os ajustes do celular, entre em Nota Expressa e libere o microfone.',
+    'O microfone está bloqueado. Abra os ajustes do celular, entre em Orçamento Expresso e libere o microfone.',
   'service-not-allowed':
     'O reconhecimento de voz está desligado neste celular. Você pode digitar o orçamento.',
   network: 'Sem internet para entender a voz. Confira a conexão e toque para falar de novo.',

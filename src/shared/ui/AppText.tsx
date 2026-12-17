@@ -1,6 +1,7 @@
 import { StyleSheet, Text, type TextProps } from 'react-native';
 
-import { colors, textVariants, type TextVariant } from '@/shared/theme/theme';
+import { useDisplay } from '@/shared/theme/display';
+import { colors, type TextVariant } from '@/shared/theme/theme';
 
 /** Lets people enlarge the system font without breaking the layout. */
 const MAX_FONT_SCALE = 1.5;
@@ -18,11 +19,12 @@ export function AppText({
   style,
   ...props
 }: AppTextProps) {
+  const { text } = useDisplay();
   return (
     <Text
       maxFontSizeMultiplier={MAX_FONT_SCALE}
       {...props}
-      style={[styles.base, textVariants[variant], { color, textAlign: align }, style]}
+      style={[styles.base, text[variant], { color, textAlign: align }, style]}
     />
   );
 }

@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { CatalogService } from '@/features/templates/domain/template';
-import { colors, radius, spacing, TOUCH_TARGET } from '@/shared/theme/theme';
+import { useDisplay } from '@/shared/theme/display';
+import { colors, radius, spacing } from '@/shared/theme/theme';
 import { AppText } from '@/shared/ui/AppText';
 import { Button } from '@/shared/ui/Button';
 import { Icon } from '@/shared/ui/Icon';
@@ -27,6 +28,7 @@ export function ServicePickerSheet({
   onWriteOther,
   onClose,
 }: ServicePickerSheetProps) {
+  const { touch } = useDisplay();
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<string[]>([]);
   const visible = services.filter((service) => fold(service.name).includes(fold(query.trim())));
@@ -53,12 +55,12 @@ export function ServicePickerSheet({
               role="checkbox"
               aria-checked={isSelected}
               onPress={() => toggle(service.id)}
-              style={[styles.service, isSelected && styles.selected]}
+              style={[styles.service, { minHeight: touch }, isSelected && styles.selected]}
             >
               <Icon
                 name={isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'}
                 color={isSelected ? colors.link : colors.outline}
-                size={28}
+                size={22}
               />
               <AppText variant="bodyBold" style={styles.name}>
                 {service.name}
@@ -82,7 +84,6 @@ export function ServicePickerSheet({
 const styles = StyleSheet.create({
   list: { gap: spacing.sm + 2 },
   service: {
-    minHeight: TOUCH_TARGET,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,

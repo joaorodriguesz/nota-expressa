@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ServiceFields } from '@/features/templates/components/ServiceFields';
-import { colors, radius, spacing, TOUCH_TARGET } from '@/shared/theme/theme';
+import { useDisplay } from '@/shared/theme/display';
+import { colors, radius, spacing } from '@/shared/theme/theme';
 import { AppText } from '@/shared/ui/AppText';
 import { Button } from '@/shared/ui/Button';
 import { Icon } from '@/shared/ui/Icon';
@@ -22,6 +23,7 @@ interface ItemSheetProps {
 }
 
 export function ItemSheet({ item, isNew, onSave, onRemove, onClose }: ItemSheetProps) {
+  const { touch } = useDisplay();
   const [name, setName] = useState(item.name);
   const [details, setDetails] = useState(item.details);
   const [quantity, setQuantity] = useState(formatQuantity(item.quantity));
@@ -80,12 +82,12 @@ export function ItemSheet({ item, isNew, onSave, onRemove, onClose }: ItemSheetP
         role="checkbox"
         aria-checked={remember}
         onPress={() => setRemember((value) => !value)}
-        style={styles.remember}
+        style={[styles.remember, { minHeight: touch }]}
       >
         <Icon
           name={remember ? 'checkbox-marked' : 'checkbox-blank-outline'}
           color={colors.link}
-          size={32}
+          size={22}
         />
         <AppText style={styles.rememberText}>
           Guardar este serviço e preço no modelo, para eu reconhecer na próxima vez
@@ -113,9 +115,15 @@ function StepButton({
   label: string;
   onPress: () => void;
 }) {
+  const { touch } = useDisplay();
   return (
-    <Pressable role="button" aria-label={label} onPress={onPress} style={styles.step}>
-      <Icon name={icon} size={30} />
+    <Pressable
+      role="button"
+      aria-label={label}
+      onPress={onPress}
+      style={[styles.step, { width: touch, height: touch }]}
+    >
+      <Icon name={icon} size={20} />
     </Pressable>
   );
 }
@@ -124,15 +132,12 @@ const styles = StyleSheet.create({
   quantity: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.md },
   quantityInput: { flex: 1 },
   step: {
-    width: TOUCH_TARGET,
-    height: TOUCH_TARGET - 4,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.control,
     backgroundColor: colors.brandTint,
   },
   remember: {
-    minHeight: TOUCH_TARGET,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,

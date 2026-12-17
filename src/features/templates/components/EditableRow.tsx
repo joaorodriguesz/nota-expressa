@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { colors, spacing, TOUCH_TARGET } from '@/shared/theme/theme';
+import { useDisplay } from '@/shared/theme/display';
+import { colors, spacing } from '@/shared/theme/theme';
 import { AppText } from '@/shared/ui/AppText';
 import { Icon } from '@/shared/ui/Icon';
 
@@ -11,11 +12,12 @@ interface EditableRowProps {
 }
 
 export function EditableRow({ title, subtitle, onPress }: EditableRowProps) {
+  const { touch } = useDisplay();
   return (
     <Pressable
       role="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.row, { minHeight: touch }, pressed && styles.pressed]}
     >
       <View style={styles.text}>
         <AppText variant="bodyBold">{title}</AppText>
@@ -25,14 +27,13 @@ export function EditableRow({ title, subtitle, onPress }: EditableRowProps) {
           </AppText>
         ) : null}
       </View>
-      <Icon name="pencil" size={22} color={colors.link} />
+      <Icon name="pencil" size={17} color={colors.link} />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   row: {
-    minHeight: TOUCH_TARGET,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
