@@ -7,3 +7,7 @@ it.each([...DEFAULT_TEMPLATES, { ...createTemplate(), name: 'new template' }])(
     expect(fields.find((field) => field.id === 'validity')?.defaultValue).toBe('7 dias');
   },
 );
+
+it('ships only the auto detailing template', () => {
+  expect(DEFAULT_TEMPLATES.map((template) => template.name)).toEqual(['Estética automotiva']);
+});

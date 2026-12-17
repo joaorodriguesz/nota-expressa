@@ -3,6 +3,7 @@ import { DEFAULT_TEMPLATES } from '@/features/templates/domain/defaultTemplates'
 import { formatMoney } from '@/shared/utils/money';
 
 import { parseSpeech } from '../parser/parseSpeech';
+import { OTHER_TRADES } from './otherTrades';
 import { CORPUS, type EvaluationCase } from './corpus';
 
 type Category = 'client' | 'phone' | 'field' | 'discount' | 'item' | 'extra item';
@@ -30,7 +31,7 @@ const describeDiscount = (discount: Discount | null): string => {
 };
 
 function checksFor({ templateId, speech, expected }: EvaluationCase): Mistake[] {
-  const template = DEFAULT_TEMPLATES.find((item) => item.id === templateId);
+  const template = [...DEFAULT_TEMPLATES, ...OTHER_TRADES].find((item) => item.id === templateId);
   if (!template) throw new Error(`Unknown template ${templateId}`);
   const parsed = parseSpeech(speech, template);
   const spokenFields: Record<string, string> = { ...parsed.fields };

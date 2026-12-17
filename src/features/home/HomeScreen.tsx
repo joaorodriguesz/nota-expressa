@@ -71,7 +71,9 @@ export function HomeScreen() {
             </AppText>
             <AppText align="center">Toque, fale e diga “finalizar”</AppText>
           </Pressable>
-          <TemplateRow template={template} action="Trocar" onPress={() => setIsChoosing(true)} />
+          {templates.length > 1 && (
+            <TemplateRow template={template} action="Trocar" onPress={() => setIsChoosing(true)} />
+          )}
         </>
       ) : (
         <Button

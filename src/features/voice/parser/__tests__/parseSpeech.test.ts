@@ -2,10 +2,13 @@ import { DEFAULT_TEMPLATES } from '@/features/templates/domain/defaultTemplates'
 import { fieldFromLabel } from '@/features/templates/domain/fieldCatalog';
 import type { Template } from '@/features/templates/domain/template';
 
+import { OTHER_TRADES } from '../../evaluation/otherTrades';
 import { parseSpeech } from '../parseSpeech';
 
+const TEMPLATES = [...DEFAULT_TEMPLATES, ...OTHER_TRADES];
+
 const template = (id: string): Template => {
-  const found = DEFAULT_TEMPLATES.find((item) => item.id === id);
+  const found = TEMPLATES.find((item) => item.id === id);
   if (!found) throw new Error(`Unknown template ${id}`);
   return found;
 };
@@ -34,7 +37,7 @@ describe('parseSpeech', () => {
     ]);
   });
 
-  it.each(DEFAULT_TEMPLATES.map((item) => [item.name, item] as const))(
+  it.each(TEMPLATES.map((item) => [item.name, item] as const))(
     'understands the example shown for "%s"',
     (_, item) => {
       const result = parseSpeech(item.example, item);
