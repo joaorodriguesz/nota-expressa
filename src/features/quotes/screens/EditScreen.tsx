@@ -7,6 +7,7 @@ import type { CatalogService, FieldSection } from '@/features/templates/domain/t
 import { colors } from '@/shared/theme/theme';
 import { AppText } from '@/shared/ui/AppText';
 import { Button } from '@/shared/ui/Button';
+import { ConfirmSheet } from '@/shared/ui/ConfirmSheet';
 import { Notice } from '@/shared/ui/Notice';
 import { Screen } from '@/shared/ui/Screen';
 import { Card } from '@/shared/ui/Card';
@@ -23,12 +24,13 @@ import { ServicePickerSheet } from '../components/ServicePickerSheet';
 import { Totals } from '../components/Totals';
 import type { Quote, QuoteItem } from '../domain/quote';
 import { itemFromService } from '../domain/quoteFactory';
-import { updateQuote } from '../quoteStore';
+import { deleteQuote, updateQuote } from '../quoteStore';
 
 type OpenSheet =
   | { type: 'item'; item: QuoteItem; isNew: boolean }
   | { type: 'picker' }
   | { type: 'discount' }
+  | { type: 'erase' }
   | null;
 
 const emptyItem = (): QuoteItem => ({
@@ -75,6 +77,11 @@ export function EditScreen({ quote }: { quote: Quote }) {
     setRemovedItem({ item, index: quote.items.findIndex(({ id }) => id === item.id) });
     change({ items: quote.items.filter(({ id }) => id !== item.id) });
     closeSheet();
+  };
+
+  const erase = () => {
+    router.dismissTo('/');
+    void deleteQuote(quote.id);
   };
 
   const undoRemoval = () => {
@@ -211,6 +218,24 @@ export function EditScreen({ quote }: { quote: Quote }) {
       />
       {showsTranscript && <AppText>{quote.transcript}</AppText>}
 
+      <Button
+        label="Apagar orçamento"
+        icon="trash-can-outline"
+        variant="quiet"
+        onPress={() => setSheet({ type: 'erase' })}
+      />
+
+      {sheet?.type === 'erase' && (
+        <ConfirmSheet
+          title="Apagar este orçamento?"
+          message="Depois de apagar, não dá para voltar atrás."
+          confirmLabel="Sim, apagar"
+          confirmIcon="trash-can-outline"
+          cancelLabel="Não apagar"
+          onConfirm={erase}
+          onCancel={closeSheet}
+        />
+      )}
       {sheet?.type === 'item' && (
         <ItemSheet
           key={sheet.item.id}

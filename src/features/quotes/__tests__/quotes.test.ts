@@ -1,9 +1,16 @@
 import { DEFAULT_TEMPLATES } from '@/features/templates/domain/defaultTemplates';
+import { interpretSpeech } from '@/features/voice/parser/interpretSpeech';
 import { parseSpeech } from '@/features/voice/parser/parseSpeech';
 
 import { discountAmount, quoteTotal } from '../domain/calculations';
 import { searchQuotes } from '../domain/history';
-import { createDelivery, createQuote, itemFromService, mergeSpeech } from '../domain/quoteFactory';
+import {
+  createDelivery,
+  createQuote,
+  itemFromService,
+  applySpeech,
+  speechFromQuote,
+} from '../domain/quoteFactory';
 
 const template = DEFAULT_TEMPLATES[0]!;
 const quoteFrom = (transcript: string, existingCodes: string[] = []) =>
@@ -35,17 +42,50 @@ describe('createQuote', () => {
   });
 });
 
-describe('mergeSpeech', () => {
-  it('adds items and only replaces what was said again', () => {
-    const quote = quoteFrom('orçamento para João Silva lavagem detalhada 120 reais prazo 3 dias');
-    const more = 'polimento comercial 450 reais prazo 5 dias';
-    const merged = mergeSpeech(quote, parseSpeech(more, template), more);
-    expect(merged.items.map((item) => item.name)).toEqual([
+describe('changing a quote by voice', () => {
+  const quote = quoteFrom(
+    'orçamento para João Silva lavagem detalhada 120 reais polimento comercial 450 reais prazo 3 dias desconto 10%',
+  );
+  const change = (speech: string) =>
+    applySpeech(quote, interpretSpeech(speech, template, speechFromQuote(quote)).speech, speech);
+
+  it('adds services and only replaces what was said again', () => {
+    const changed = change('serviço 3 higienização interna 280 reais prazo 5 dias');
+    expect(changed.items.map((item) => item.name)).toEqual([
       'Lavagem detalhada',
       'Polimento comercial',
+      'Higienização interna',
     ]);
-    expect(merged.clientName).toBe('João Silva');
-    expect(merged.fields.find((field) => field.id === 'deadline')?.value).toBe('5 dias');
+    expect(changed.clientName).toBe('João Silva');
+    expect(changed.discount).toEqual(quote.discount);
+    expect(changed.fields.find((field) => field.id === 'deadline')?.value).toBe('5 dias');
+  });
+
+  it('corrects a price without losing the item', () => {
+    const changed = change('serviço 2 o valor é 500 reais');
+    expect(changed.items[1]).toEqual({ ...quote.items[1], unitPrice: 50000 });
+    expect(changed.items[0]).toEqual(quote.items[0]);
+  });
+
+  it('understands a correction without any command', () => {
+    expect(change('lavagem detalhada 150 reais').items).toEqual([
+      { ...quote.items[0], unitPrice: 15000 },
+      quote.items[1],
+    ]);
+  });
+
+  it('keeps the client when the speech starts with loose words', () => {
+    const changed = change('então serviço 1 valor 200 reais');
+    expect(changed.clientName).toBe('João Silva');
+    expect(changed.items).toHaveLength(2);
+    expect(changed.items[0]?.unitPrice).toBe(20000);
+  });
+
+  it('erases a service, a field and the discount', () => {
+    const changed = change('apagar serviço 1 apagar desconto apagar prazo');
+    expect(changed.items.map((item) => item.name)).toEqual(['Polimento comercial']);
+    expect(changed.discount).toBeNull();
+    expect(changed.fields.find((field) => field.id === 'deadline')?.value).toBe('');
   });
 });
 

@@ -105,6 +105,116 @@ describe('step by step', () => {
   });
 });
 
+describe('corrections and commands', () => {
+  const base = 'cliente João serviço 1 lavagem detalhada serviço 2 polimento comercial 450 reais ';
+
+  it.each([
+    ['serviço 1 120 reais'],
+    ['serviço 1 o valor é 120 reais'],
+    ['serviço 1, valor 120'],
+    ['voltar a serviço 1 o valor 120 reais'],
+    ['voltar para o serviço 1, cento e vinte reais'],
+    ['faltou o valor do serviço 1, 120 reais'],
+    ['esqueci o preço do serviço um é cento e vinte reais'],
+    ['corrigir serviço 1 para 120 reais'],
+    ['mudar o valor do serviço 1 para R$ 120'],
+    ['primeiro serviço 120 reais'],
+    ['esqueci de falar o valor do serviço 1 é 120 reais'],
+    ['no serviço 1 coloca 120 reais'],
+    ['serviço 1 na verdade é 120 reais'],
+    ['serviço 1 valor errado é 120 reais'],
+    ['não, espera, serviço 1 é 120 reais'],
+    ['lavagem detalhada 120 reais'],
+    ['valor 120 reais'],
+  ])('fills in the missing price with "%s"', (correction) => {
+    expect(interpret(base + correction).speech.items).toMatchObject([
+      { name: 'Lavagem detalhada', unitPrice: 12000 },
+      { name: 'Polimento comercial', unitPrice: 45000 },
+    ]);
+    expect(interpret(base + correction).speech.items[0]).not.toHaveProperty('issue');
+  });
+
+  it.each([
+    ['serviço 2 500 reais', ['Polimento comercial', 1, 50000]],
+    ['serviço 2 vitrificação de pintura 900 reais', ['Vitrificação de pintura', 1, 90000]],
+    ['serviço 2 vitrificação de pintura', ['Vitrificação de pintura', 1, 45000]],
+    ['serviço 2 quantidade 3', ['Polimento comercial', 3, 45000]],
+    ['muda o nome do serviço 2 para cristalização', ['Cristalização', 1, 45000]],
+    ['o valor do serviço 2 está errado é 500 reais', ['Polimento comercial', 1, 50000]],
+    ['último serviço 480 reais', ['Polimento comercial', 1, 48000]],
+  ])('changes an existing service with "%s"', (correction, expected) => {
+    expect(rows(base + correction)[1]).toEqual(expected);
+    expect(rows(base + correction)).toHaveLength(2);
+  });
+
+  it.each([
+    ['apagar serviço 1', ['Polimento comercial']],
+    ['remover o serviço 2', ['Lavagem detalhada']],
+    ['tira o último serviço', ['Lavagem detalhada']],
+    ['apagar serviço 1 desfazer', ['Lavagem detalhada', 'Polimento comercial']],
+    ['apagar o último', ['Lavagem detalhada']],
+    ['tira o polimento', ['Lavagem detalhada']],
+    ['apagar a lavagem', ['Polimento comercial']],
+    ['próximo tira o polimento', ['Lavagem detalhada']],
+    ['cancelar', ['Lavagem detalhada', 'Polimento comercial']],
+    ['apagar orçamento', []],
+    ['apagar o orçamento', []],
+    ['cancelar tudo', []],
+    ['começar de novo', []],
+    ['apagar orçamento desfazer', ['Lavagem detalhada', 'Polimento comercial']],
+  ])('obeys "%s"', (command, names) => {
+    expect(rows(base + command).map(([name]) => name)).toEqual(names);
+  });
+
+  it('starts clean after erasing everything', () => {
+    const { speech, currentStepId } = interpret(
+      `${base}apagar orçamento Maria próximo 48 99912-3456`,
+    );
+    expect(speech).toMatchObject({ clientName: 'Maria', clientPhone: '48999123456', items: [] });
+    expect(currentStepId).toBe('phone');
+  });
+
+  it.each([
+    'voltar a serviço 1',
+    'volta no serviço 1',
+    'voltar para o serviço 1',
+    'voltar ao serviço 1',
+  ])('leaves the other answers alone after "%s"', (command) => {
+    const { speech } = interpret(
+      `João próximo 48 99912-3456 próximo Gol próximo ABC1D23 serviço 1 lavagem detalhada ${command} o valor 120 reais`,
+    );
+    expect(speech.clientName).toBe('João');
+    expect(speech.fields).toEqual({ vehicle: 'Gol', plate: 'ABC-1D23' });
+    expect(speech.items).toMatchObject([{ name: 'Lavagem detalhada', unitPrice: 12000 }]);
+  });
+
+  it('corrects and erases any step', () => {
+    const start = 'cliente João telefone 48 99912-3456 veículo Gol placa ABC1D23 pagamento Pix ';
+    expect(interpret(`${start}corrigir telefone 48 98888-7777`).speech.clientPhone).toBe(
+      '48988887777',
+    );
+    expect(interpret(`${start}telefone errado o certo é 48 98888 7777`).speech.clientPhone).toBe(
+      '48988887777',
+    );
+    expect(interpret(`${start}a placa está errada é xyz1a23`).speech.fields.plate).toBe('XYZ-1A23');
+    expect(interpret(`${start}mudar o veículo para Onix`).speech.fields.vehicle).toBe('Onix');
+    expect(interpret(`${start}voltar para o cliente João Pedro`).speech.clientName).toBe(
+      'João Pedro',
+    );
+    expect(interpret(`${start}apagar a placa`).speech.fields.plate).toBe('');
+    expect(interpret(`${start}apagar o telefone`).speech.clientPhone).toBe('');
+  });
+
+  it('does not mistake a service for a command', () => {
+    const speech =
+      'cliente João serviço 1 limpar o carro por fora 80 reais serviço 2 tirar riscos 200 reais';
+    expect(rows(speech)).toEqual([
+      ['Limpar o carro por fora', 1, 8000],
+      ['Tirar riscos', 1, 20000],
+    ]);
+  });
+});
+
 describe('everything at once', () => {
   it('reads free speech as well as before', () => {
     const wrong = CORPUS.filter(({ templateId }) => templateId === template.id).filter(

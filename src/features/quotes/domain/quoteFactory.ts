@@ -7,7 +7,7 @@ import { quoteTotal } from './calculations';
 import type { Delivery, DeliveryChannel, Quote, QuoteField, QuoteItem } from './quote';
 
 const toQuoteItems = (speech: ParsedSpeech): QuoteItem[] =>
-  speech.items.map((item) => ({ id: createId(), ...item }));
+  speech.items.map((item) => ({ ...item, id: item.id ?? createId() }));
 
 const CODE_LENGTH = 6;
 
@@ -61,20 +61,31 @@ export function createQuote({
   };
 }
 
-/** Speaking again completes the quote: items are added and only what was said is replaced. */
-export function mergeSpeech(quote: Quote, speech: ParsedSpeech, transcript: string): Quote {
+/** What is already on the quote, as the starting point for changing it by voice. */
+export const speechFromQuote = (quote: Quote): ParsedSpeech => ({
+  clientName: quote.clientName || null,
+  clientPhone: quote.clientPhone || null,
+  discount: quote.discount,
+  fields: Object.fromEntries(quote.fields.map(({ id, value }) => [id, value])),
+  extraFields: [],
+  items: quote.items,
+  leftovers: [],
+});
+
+/** Saves the result of a speech that was interpreted on top of `speechFromQuote`. */
+export function applySpeech(quote: Quote, speech: ParsedSpeech, transcript: string): Quote {
   const extras = new Map(speech.extraFields.map((field) => [field.id, toQuoteField(field)]));
   const fields = quote.fields.map((field) => {
-    const value = speech.fields[field.id] ?? extras.get(field.id)?.value ?? field.value;
+    const value = extras.get(field.id)?.value ?? speech.fields[field.id] ?? field.value;
     extras.delete(field.id);
     return { ...field, value };
   });
   return {
     ...quote,
-    clientName: speech.clientName ?? quote.clientName,
-    clientPhone: speech.clientPhone ?? quote.clientPhone,
-    discount: speech.discount ?? quote.discount,
-    items: [...quote.items, ...toQuoteItems(speech)],
+    clientName: speech.clientName ?? '',
+    clientPhone: speech.clientPhone ?? '',
+    discount: speech.discount,
+    items: toQuoteItems(speech),
     fields: [...fields, ...extras.values()],
     transcript: [quote.transcript, transcript].filter(Boolean).join('\n'),
   };

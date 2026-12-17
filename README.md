@@ -70,7 +70,7 @@ As regras respondem na hora quando a pessoa fala de forma direta. Quando a fala 
 
 ### Quando o app entender errado
 
-Abra o orçamento, toque em "Mudar algo" e em "Ver o que eu falei". Copie a fala para `src/features/voice/evaluation/corpus.ts` com a resposta certa e rode `npm run eval:voice`. Corrija o interpretador só depois disso.
+Abra o orçamento, toque em "Mudar escrevendo" e em "Ver o que eu falei". Copie a fala para `src/features/voice/evaluation/corpus.ts` com a resposta certa e rode `npm run eval:voice`. Corrija o interpretador só depois disso.
 
 ## Contribuir
 

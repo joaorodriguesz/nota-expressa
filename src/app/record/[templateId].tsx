@@ -12,5 +12,5 @@ export default function RecordRoute() {
   // The template may have been deleted after the quote was made.
   const template = savedTemplate ?? (quote && templateFromQuote(quote));
   if (!template) return <Redirect href="/" />;
-  return <RecordScreen template={template} quoteId={quoteId} />;
+  return <RecordScreen template={template} quote={quote} />;
 }

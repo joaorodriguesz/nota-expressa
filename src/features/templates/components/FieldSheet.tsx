@@ -39,7 +39,7 @@ export function FieldSheet({ field, isNew, onSave, onRemove, onClose }: FieldShe
         value={defaultValue}
         onChangeText={setDefaultValue}
         multiline
-        placeholder="Ex.: PIX ou débito à vista"
+        placeholder="Ex.: Pix. Outras formas, consultar."
       />
       <Button label="Salvar informação" icon="check-bold" disabled={!label.trim()} onPress={save} />
       {!isNew && (

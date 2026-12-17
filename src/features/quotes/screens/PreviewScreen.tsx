@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useProfile } from '@/features/profile/profileStore';
@@ -23,8 +23,17 @@ interface Attempt {
   startedAt: Date;
 }
 
+/** Lets the user see the quote before the phone's share panel covers it. */
+const FOLLOW_UP_DELAY_MS = 600;
+
+interface PreviewScreenProps {
+  quote: Quote;
+  /** Already asked by voice: "finalizar e enviar", "exportar PDF". */
+  followUp?: 'send' | 'export';
+}
+
 /** Shows the finished quote and asks the only question left: change something or send it. */
-export function PreviewScreen({ quote }: { quote: Quote }) {
+export function PreviewScreen({ quote, followUp }: PreviewScreenProps) {
   const router = useRouter();
   const profile = useProfile();
   const { isLarge } = useDisplay();
@@ -35,6 +44,11 @@ export function PreviewScreen({ quote }: { quote: Quote }) {
   const toCheck = quote.items.filter((item) => item.issue).length;
   const recipient = quote.clientName || 'o cliente';
 
+  const speak = () =>
+    router.push({
+      pathname: '/record/[templateId]',
+      params: { templateId: quote.templateId, quoteId: quote.id },
+    });
   const edit = () => router.push({ pathname: '/quote/[id]/edit', params: { id: quote.id } });
 
   const send = async (channel: DeliveryChannel) => {
@@ -63,6 +77,18 @@ export function PreviewScreen({ quote }: { quote: Quote }) {
       setIsBusy(false);
     }
   };
+
+  const runFollowUp = useEffectEvent(() => {
+    if (!followUp) return;
+    // Otherwise coming back to this screen would send it again.
+    router.setParams({ followUp: undefined });
+    if (quote.items.length > 0) void (followUp === 'send' ? send('pdf') : save());
+  });
+  useEffect(() => {
+    if (!followUp) return;
+    const timer = setTimeout(runFollowUp, FOLLOW_UP_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [followUp]);
 
   const confirmSent = () => {
     if (attempt) void recordDelivery(quote.id, attempt.channel, attempt.startedAt);
@@ -93,10 +119,10 @@ export function PreviewScreen({ quote }: { quote: Quote }) {
             />
             <View style={[styles.actions, isLarge && styles.stacked]}>
               <Button
-                label="Mudar algo"
-                icon="pencil"
+                label="Mudar falando"
+                icon="microphone"
                 variant="secondary"
-                onPress={edit}
+                onPress={speak}
                 style={!isLarge && styles.action}
               />
               <Button
@@ -136,6 +162,7 @@ export function PreviewScreen({ quote }: { quote: Quote }) {
 
       <QuotePaper quote={quote} profile={profile} />
 
+      <Button label="Mudar escrevendo" icon="pencil" variant="quiet" onPress={edit} />
       {quote.items.length > 0 && (
         <Button
           label="Enviar só como mensagem"

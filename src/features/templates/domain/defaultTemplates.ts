@@ -49,7 +49,7 @@ export const DEFAULT_TEMPLATES: Template[] = [
       fieldFromCatalog('vehicle'),
       fieldFromCatalog('year'),
       fieldFromCatalog('plate'),
-      fieldFromCatalog('payment', 'PIX ou débito à vista. Crédito em até 3x sem juros.'),
+      fieldFromCatalog('payment', 'Pix. Para mais formas de pagamento, consultar.'),
       fieldFromCatalog(
         'deadline',
         '2 dias úteis, sujeito à avaliação e confirmação do agendamento.',

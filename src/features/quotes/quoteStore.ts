@@ -3,7 +3,7 @@ import type { ParsedSpeech } from '@/features/voice/parser/parseSpeech';
 import { createPersistentStore, useStore } from '@/shared/storage/persistentStore';
 
 import type { DeliveryChannel, Quote } from './domain/quote';
-import { createDelivery, createQuote, mergeSpeech } from './domain/quoteFactory';
+import { createDelivery, createQuote, applySpeech } from './domain/quoteFactory';
 
 export const quoteStore = createPersistentStore<Quote[]>({
   key: 'express-note/quotes',
@@ -33,8 +33,8 @@ export function updateQuote(id: string, change: (quote: Quote) => Quote): Promis
   );
 }
 
-export const completeQuoteFromSpeech = (id: string, speech: ParsedSpeech, transcript: string) =>
-  updateQuote(id, (quote) => mergeSpeech(quote, speech, transcript));
+export const changeQuoteFromSpeech = (id: string, speech: ParsedSpeech, transcript: string) =>
+  updateQuote(id, (quote) => applySpeech(quote, speech, transcript));
 
 export const recordDelivery = (id: string, channel: DeliveryChannel, sentAt: Date) =>
   updateQuote(id, (quote) => ({

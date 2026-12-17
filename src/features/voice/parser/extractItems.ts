@@ -6,6 +6,8 @@ import { BOUNDARY } from './boundary';
 import { findPrices } from './price';
 
 export interface ParsedItem {
+  /** Present when the item comes from a saved quote that is being changed. */
+  id?: string;
   name: string;
   details: string;
   quantity: number;

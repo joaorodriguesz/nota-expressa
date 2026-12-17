@@ -4,12 +4,19 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { addQuoteFromSpeech, completeQuoteFromSpeech } from '@/features/quotes/quoteStore';
+import type { Quote } from '@/features/quotes/domain/quote';
+import { speechFromQuote } from '@/features/quotes/domain/quoteFactory';
+import {
+  addQuoteFromSpeech,
+  changeQuoteFromSpeech,
+  deleteQuote,
+} from '@/features/quotes/quoteStore';
 import type { Template } from '@/features/templates/domain/template';
 import { colors, spacing } from '@/shared/theme/theme';
 import { AppText } from '@/shared/ui/AppText';
 import { Button } from '@/shared/ui/Button';
 import { Notice } from '@/shared/ui/Notice';
+import { ConfirmSheet } from '@/shared/ui/ConfirmSheet';
 import { BackButton } from '@/shared/ui/Screen';
 import { Card } from '@/shared/ui/Card';
 import { TextField } from '@/shared/ui/TextField';
@@ -18,6 +25,7 @@ import { getLocalModel, isModelInstalled } from '../ai/localModel';
 import { hasDoubts, refineSpeech } from '../ai/refineSpeech';
 import { MicButton } from '../components/MicButton';
 import { StepList } from '../components/StepList';
+import { readEraseRequest } from '../parser/eraseCommand';
 import { readFinishCommand } from '../parser/finishCommand';
 import { interpretSpeech } from '../parser/interpretSpeech';
 import { stepsFor } from '../parser/steps';
@@ -37,11 +45,11 @@ const lastWords = (transcript: string): string =>
 
 interface RecordScreenProps {
   template: Template;
-  /** When present, the speech completes this quote instead of creating a new one. */
-  quoteId?: string;
+  /** When present, the speech changes this quote instead of creating a new one. */
+  quote?: Quote;
 }
 
-export function RecordScreen({ template, quoteId }: RecordScreenProps) {
+export function RecordScreen({ template, quote }: RecordScreenProps) {
   const router = useRouter();
   const vocabulary = useMemo(() => vocabularyFor(template), [template]);
   const recognition = useSpeechRecognition(vocabulary);
@@ -58,27 +66,51 @@ export function RecordScreen({ template, quoteId }: RecordScreenProps) {
 
   const transcript = isTyping ? typedText : recognition.transcript;
   const steps = useMemo(() => stepsFor(template), [template]);
+  const [baseline] = useState(() => (quote ? speechFromQuote(quote) : undefined));
+  const eraseRequest = quote ? readEraseRequest(transcript) : null;
+  const said = eraseRequest?.text ?? transcript;
   const { speech, currentStepId } = useMemo(
-    () => interpretSpeech(readFinishCommand(transcript).text, template),
-    [transcript, template],
+    () => interpretSpeech(readFinishCommand(said).text, template, baseline),
+    [said, template, baseline],
   );
   const currentStep = steps.find((step) => step.id === currentStepId);
 
   const finish = async (spoken: string) => {
-    const { text } = readFinishCommand(spoken);
-    if (!text.trim() || isFinishing.current) return;
-    isFinishing.current = true;
-    const parsed = interpretSpeech(text, template).speech;
-    setIsThinking(isModelInstalled() && hasDoubts(parsed, template));
-    const result = await refineSpeech(text, parsed, template, getLocalModel);
-    if (quoteId) {
-      await completeQuoteFromSpeech(quoteId, result, text);
-      router.dismissTo({ pathname: '/quote/[id]', params: { id: quoteId } });
+    const { text, followUp } = readFinishCommand(spoken);
+    if (isFinishing.current) return;
+    if (quote) {
+      isFinishing.current = true;
+      // Erasing needs a yes. Without it, the quote stays as it was.
+      const said = readEraseRequest(text)?.text ?? text;
+      if (said.trim()) {
+        const changed = interpretSpeech(said, template, baseline).speech;
+        await changeQuoteFromSpeech(quote.id, changed, said);
+      }
+      router.dismissTo({ pathname: '/quote/[id]', params: { id: quote.id, followUp } });
       return;
     }
-    const quote = await addQuoteFromSpeech(template, result, text);
-    router.replace({ pathname: '/quote/[id]', params: { id: quote.id } });
+    const { speech: parsed, isCommanded } = interpretSpeech(text, template);
+    const isEmpty = !parsed.clientName && !parsed.clientPhone && parsed.items.length === 0;
+    if (!text.trim() || (isCommanded && isEmpty)) return;
+    isFinishing.current = true;
+    setIsThinking(isModelInstalled() && hasDoubts(parsed, template));
+    const result = await refineSpeech(text, parsed, template, getLocalModel);
+    const { id } = await addQuoteFromSpeech(template, result, text);
+    router.replace({ pathname: '/quote/[id]', params: { id, followUp } });
   };
+
+  const erase = () => {
+    if (!quote || isFinishing.current) return;
+    isFinishing.current = true;
+    void recognition.stop();
+    router.dismissTo('/');
+    void deleteQuote(quote.id);
+  };
+  const eraseByVoice = useEffectEvent(erase);
+
+  useEffect(() => {
+    if (eraseRequest?.answer === 'yes') eraseByVoice();
+  }, [eraseRequest?.answer]);
 
   const toggleMic = async () => {
     if (isFinishing.current) return;
@@ -108,12 +140,15 @@ export function RecordScreen({ template, quoteId }: RecordScreenProps) {
   const title = isThinking
     ? 'A IA está montando o orçamento'
     : recognition.isListening
-      ? (currentStep?.question ?? 'Pode falar')
+      ? quote && !hasTranscript
+        ? 'O que quer mudar?'
+        : (currentStep?.question ?? 'Pode falar')
       : hasTranscript
         ? 'Toque para continuar falando'
         : 'Toque para falar';
-  const hint =
-    currentStep?.kind === 'services'
+  const hint = quote
+    ? 'Diga “serviço 1, valor 100”, “apagar serviço 2” ou “mudar telefone”. No fim, “finalizar”.'
+    : currentStep?.kind === 'services'
       ? 'Diga “serviço 1”, o nome e o preço. Depois “serviço 2”.'
       : currentStep === steps[steps.length - 1]
         ? 'Diga “finalizar” para ver o orçamento.'
@@ -216,6 +251,17 @@ export function RecordScreen({ template, quoteId }: RecordScreenProps) {
             </View>
           )}
         </View>
+      )}
+      {eraseRequest?.answer === 'waiting' && (
+        <ConfirmSheet
+          title="Apagar este orçamento?"
+          message="Diga “sim” ou “não”. Depois de apagar, não dá para voltar atrás."
+          confirmLabel="Sim, apagar"
+          confirmIcon="trash-can-outline"
+          cancelLabel="Não apagar"
+          onConfirm={erase}
+          onCancel={() => say('não')}
+        />
       )}
     </SafeAreaView>
   );
