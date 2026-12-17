@@ -10,7 +10,9 @@
     "ios": {
       "bundleIdentifier": "com.joaorodriguesz.expressquote",
       "supportsTablet": true,
-      "infoPlist": { "CFBundleDevelopmentRegion": "pt-BR" }
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "pt-BR"
+      }
     },
     "android": {
       "package": "com.joaorodriguesz.expressquote",
@@ -20,14 +22,22 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       }
     },
-    "web": { "favicon": "./assets/favicon.png", "bundler": "metro", "output": "single" },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single"
+    },
     "plugins": [
       "expo-router",
       "expo-font",
       "expo-sharing",
       [
         "expo-splash-screen",
-        { "image": "./assets/splash-icon.png", "imageWidth": 220, "backgroundColor": "#FFFFFF" }
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 220,
+          "backgroundColor": "#FFFFFF"
+        }
       ],
       [
         "expo-speech-recognition",
@@ -36,8 +46,18 @@
           "speechRecognitionPermission": "O Orçamento Expresso transforma sua fala em texto para montar o orçamento.",
           "androidSpeechServicePackages": ["com.google.android.googlequicksearchbox"]
         }
+      ],
+      [
+        "llama.rn",
+        {
+          "enableEntitlements": false,
+          "forceCxx20": true,
+          "enableOpenCL": true
+        }
       ]
     ],
-    "experiments": { "typedRoutes": true }
+    "experiments": {
+      "typedRoutes": true
+    }
   }
 }

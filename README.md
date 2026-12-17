@@ -56,6 +56,10 @@ src/
 4. **Correção:** nomes mal ouvidos são comparados pelo som com os serviços do modelo ("igienização" vira "Higienização interna").
 5. **Dúvidas visíveis:** serviço sem preço ou com preço ambíguo aparece destacado, nunca é descartado.
 
+### IA no celular (teste)
+
+Em **Ajustes**, o usuário pode baixar o modelo Qwen3 0.6B (cerca de 480 MB), que roda sem internet com `llama.rn`. Ele só é chamado quando falta o cliente ou um preço, tem 8 segundos para responder e não consegue inventar: nome ou valor que não apareça na fala é descartado. Ainda precisa ser testado em aparelhos reais antes de ir para a `main`.
+
 ### Quando o app entender errado
 
 Abra o orçamento, toque em "Mudar algo" e em "Ver o que eu falei". Copie a fala para `src/features/voice/evaluation/corpus.ts` com a resposta certa e rode `npm run eval:voice`. Corrija o interpretador só depois disso.
