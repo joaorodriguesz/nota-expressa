@@ -1,0 +1,223 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`parseSpeech understands the example shown for "Conserto de aparelhos" 1`] = `
+{
+  "clientName": "Ana Costa",
+  "clientPhone": null,
+  "discount": null,
+  "extraFields": [],
+  "fields": {
+    "deadline": "3 dias",
+    "defect": "Não gela",
+    "device": "Geladeira Consul",
+  },
+  "items": [
+    {
+      "details": "",
+      "name": "Troca do motor",
+      "quantity": 1,
+      "unit": "",
+      "unitPrice": 45000,
+    },
+    {
+      "details": "",
+      "name": "Gás",
+      "quantity": 1,
+      "unit": "",
+      "unitPrice": 12000,
+    },
+  ],
+}
+`;
+
+exports[`parseSpeech understands the example shown for "Elétrica e hidráulica" 1`] = `
+{
+  "clientName": "Maria Souza",
+  "clientPhone": null,
+  "discount": null,
+  "extraFields": [],
+  "fields": {
+    "payment": "No Pix",
+    "warranty": "90 dias",
+  },
+  "items": [
+    {
+      "details": "",
+      "name": "Tomadas",
+      "quantity": 3,
+      "unit": "",
+      "unitPrice": 2500,
+    },
+    {
+      "details": "",
+      "name": "Instalação do chuveiro",
+      "quantity": 1,
+      "unit": "",
+      "unitPrice": 15000,
+    },
+  ],
+}
+`;
+
+exports[`parseSpeech understands the example shown for "Estética automotiva" 1`] = `
+{
+  "clientName": "João da Silva",
+  "clientPhone": null,
+  "discount": {
+    "kind": "percent",
+    "percent": 10,
+  },
+  "extraFields": [],
+  "fields": {
+    "deadline": "2 dias úteis",
+    "plate": "ABC-1D23",
+    "vehicle": "Honda Civic",
+    "year": "2022",
+  },
+  "items": [
+    {
+      "details": "Pré-lavagem, limpeza externa, rodas, pneus e acabamento.",
+      "name": "Lavagem detalhada",
+      "quantity": 1,
+      "unit": "",
+      "unitPrice": 12000,
+    },
+    {
+      "details": "Limpeza de bancos, carpetes, painel, portas e console.",
+      "name": "Higienização interna",
+      "quantity": 1,
+      "unit": "",
+      "unitPrice": 28000,
+    },
+    {
+      "details": "Correção de imperfeições leves e recuperação do brilho.",
+      "name": "Polimento comercial",
+      "quantity": 1,
+      "unit": "",
+      "unitPrice": 45000,
+    },
+  ],
+}
+`;
+
+exports[`parseSpeech understands the example shown for "Festas e encomendas" 1`] = `
+{
+  "clientName": "Paula Dias",
+  "clientPhone": null,
+  "discount": null,
+  "extraFields": [],
+  "fields": {
+    "eventDate": "20 de janeiro",
+    "payment": "Metade agora e metade na entrega",
+  },
+  "items": [
+    {
+      "details": "",
+      "name": "Salgados",
+      "quantity": 200,
+      "unit": "",
+      "unitPrice": 100,
+    },
+    {
+      "details": "",
+      "name": "Bolo de 3 quilos",
+      "quantity": 1,
+      "unit": "",
+      "unitPrice": 24000,
+    },
+  ],
+}
+`;
+
+exports[`parseSpeech understands the example shown for "Obra e pintura" 1`] = `
+{
+  "clientName": "João Silva",
+  "clientPhone": null,
+  "discount": null,
+  "extraFields": [],
+  "fields": {
+    "deadline": "10 dias",
+    "payment": "Metade na entrada e metade no final",
+  },
+  "items": [
+    {
+      "details": "",
+      "name": "Pintura da sala",
+      "quantity": 1,
+      "unit": "",
+      "unitPrice": 80000,
+    },
+    {
+      "details": "",
+      "name": "Piso",
+      "quantity": 40,
+      "unit": "m²",
+      "unitPrice": 3500,
+    },
+  ],
+}
+`;
+
+exports[`parseSpeech understands the example shown for "Oficina" 1`] = `
+{
+  "clientName": "Carlos Lima",
+  "clientPhone": null,
+  "discount": null,
+  "extraFields": [],
+  "fields": {
+    "deadline": "2 dias",
+    "vehicle": "Gol 2015",
+  },
+  "items": [
+    {
+      "details": "",
+      "name": "Troca de óleo",
+      "quantity": 1,
+      "unit": "",
+      "unitPrice": 18000,
+    },
+    {
+      "details": "",
+      "name": "Velas",
+      "quantity": 4,
+      "unit": "",
+      "unitPrice": 3500,
+    },
+    {
+      "details": "",
+      "name": "Mão de obra",
+      "quantity": 1,
+      "unit": "",
+      "unitPrice": 25000,
+    },
+  ],
+}
+`;
+
+exports[`parseSpeech understands the example shown for "Serviço geral" 1`] = `
+{
+  "clientName": "Pedro Alves",
+  "clientPhone": null,
+  "discount": null,
+  "extraFields": [],
+  "fields": {
+    "payment": "No final do serviço",
+  },
+  "items": [
+    {
+      "details": "",
+      "name": "Limpeza do terreno",
+      "quantity": 1,
+      "unit": "",
+      "unitPrice": 30000,
+    },
+    {
+      "details": "",
+      "name": "Diária",
+      "quantity": 2,
+      "unit": "diária",
+      "unitPrice": 20000,
+    },
+  ],
+}
+`;
