@@ -1,0 +1,6 @@
+dist
+.expo
+package-lock.json
+expo-env.d.ts
+__snapshots__
+AGENTS.md

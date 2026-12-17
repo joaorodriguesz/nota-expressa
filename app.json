@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "Nota Expressa",
+    "slug": "express-note",
+    "scheme": "expressnote",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.joaorodriguesz.expressnote",
+      "supportsTablet": true,
+      "infoPlist": { "CFBundleDevelopmentRegion": "pt-BR" }
+    },
+    "android": {
+      "package": "com.joaorodriguesz.expressnote",
+      "adaptiveIcon": {
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "web": { "favicon": "./assets/favicon.png", "bundler": "metro", "output": "single" },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-sharing",
+      [
+        "expo-splash-screen",
+        { "image": "./assets/splash-icon.png", "imageWidth": 220, "backgroundColor": "#FFFFFF" }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "A Nota Expressa usa o microfone para ouvir o orçamento que você fala.",
+          "speechRecognitionPermission": "A Nota Expressa transforma sua fala em texto para montar o orçamento.",
+          "androidSpeechServicePackages": ["com.google.android.googlequicksearchbox"]
+        }
+      ]
+    ],
+    "experiments": { "typedRoutes": true }
+  }
+}
