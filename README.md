@@ -1,0 +1,64 @@
+# Nota Expressa
+
+Orçamentos por voz: toque em **Gerar orçamento**, fale, diga "finalizar", confira a prévia e envie o PDF pelo WhatsApp. Feito com React Native e Expo (SDK 58). Tudo fica salvo no próprio celular.
+
+## Rodar no celular
+
+O reconhecimento de voz usa código nativo, então o app **não funciona com voz dentro do Expo Go**. Use uma das opções:
+
+```bash
+npm install
+
+# Android ligado no cabo USB, com Android Studio instalado
+npx expo run:android
+
+# ou gerar um APK na nuvem da Expo (precisa de conta gratuita)
+npx eas-cli build --profile preview --platform android
+```
+
+Para ver só as telas, `npm run web` abre no navegador. No Chrome a voz também funciona.
+
+## Comandos
+
+| Comando              | O que faz                                              |
+| -------------------- | ------------------------------------------------------ |
+| `npm run check`      | Formatação, lint, tipos e testes                       |
+| `npm run eval:voice` | Mede o acerto da interpretação das falas e lista erros |
+| `npm run web`        | Abre no navegador                                      |
+
+## Arquitetura
+
+```
+src/
+  app/        Rotas (Expo Router). Só ligam o endereço à tela.
+  features/
+    home/       Tela inicial
+    quotes/     Orçamento: regras, edição, prévia e histórico
+    templates/  Modelos: campos, serviços e cor
+    voice/      Reconhecimento, interpretação e avaliação da fala
+    sharing/    PDF, mensagem e WhatsApp
+    profile/    Dados da empresa
+  shared/     Componentes visuais, tema, armazenamento e utilitários
+```
+
+- `domain/` e `voice/parser/` são funções puras, sem React nem armazenamento. O ESLint impede que isso mude.
+- `shared/` não conhece nenhuma feature.
+- As telas só falam com os stores. Os stores só conhecem `KeyValueStorage`, então trocar o celular por uma API muda um arquivo.
+- Dinheiro é sempre inteiro em centavos.
+- Código em inglês, textos da tela em português.
+
+## Como a fala vira orçamento
+
+1. **Vocabulário:** os serviços e campos do modelo são enviados ao reconhecedor antes de ouvir.
+2. **Melhor palpite:** o reconhecedor devolve até 5 versões e o app escolhe a que faz mais sentido para um orçamento.
+3. **Interpretação:** `parseSpeech` retira, em ordem, telefone, desconto, placa e veículo, cliente e campos. O que sobra são serviços.
+4. **Correção:** nomes mal ouvidos são comparados pelo som com os serviços do modelo ("igienização" vira "Higienização interna").
+5. **Dúvidas visíveis:** serviço sem preço ou com preço ambíguo aparece destacado, nunca é descartado.
+
+### Quando o app entender errado
+
+Abra o orçamento, toque em "Mudar algo" e em "Ver o que eu falei". Copie a fala para `src/features/voice/evaluation/corpus.ts` com a resposta certa e rode `npm run eval:voice`. Corrija o interpretador só depois disso.
+
+## Contribuir
+
+Branches `feat/...` ou `fix/...`, commits no padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br) e `npm run check` passando.
