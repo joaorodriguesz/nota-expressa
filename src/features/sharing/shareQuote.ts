@@ -7,6 +7,7 @@ import type { Profile } from '@/features/profile/profileStore';
 import type { Quote } from '@/features/quotes/domain/quote';
 import { toWhatsAppNumber } from '@/shared/utils/phone';
 
+import { printInBrowser } from './printInBrowser';
 import { buildQuoteHtml } from './quoteHtml';
 import { buildQuoteMessage } from './quoteMessage';
 
@@ -34,7 +35,7 @@ export function pdfFileName(quote: Pick<Quote, 'clientName' | 'code'>): string {
 export async function sharePdf(quote: Quote, profile: Profile): Promise<void> {
   const html = buildQuoteHtml(quote, profile);
   if (Platform.OS === 'web') {
-    await Print.printAsync({ html });
+    await printInBrowser(html);
     return;
   }
   const { uri } = await Print.printToFileAsync({ html });
