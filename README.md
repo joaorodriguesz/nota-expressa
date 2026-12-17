@@ -16,6 +16,8 @@ npx expo run:android
 npx eas-cli build --profile preview --platform android
 ```
 
+Também dá para gerar um APK de teste pelo GitHub: em **Actions → APK → Run workflow**, baixe o arquivo `orcamento-expresso-apk` no fim. Ele serve para celulares Android de 64 bits.
+
 Para ver só as telas, `npm run web` abre no navegador. No Chrome a voz também funciona.
 
 ## Comandos
