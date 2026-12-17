@@ -58,7 +58,7 @@ src/
 
 ### IA no celular (teste)
 
-Em **Ajustes**, o usuário pode baixar o modelo Qwen3 0.6B (cerca de 480 MB), que roda sem internet com `llama.rn`. Ele só é chamado quando falta o cliente ou um preço, tem 8 segundos para responder e não consegue inventar: nome ou valor que não apareça na fala é descartado. Ainda precisa ser testado em aparelhos reais antes de ir para a `main`.
+Na tela de gravação, ao lado do microfone, o usuário pode ligar a IA. Ela baixa o modelo Qwen3 0.6B (cerca de 480 MB), que roda sem internet com `llama.rn`. Ele só é chamado quando falta o cliente ou um preço, tem 8 segundos para responder e não consegue inventar: nome ou valor que não apareça na fala é descartado. Ainda precisa ser testado em aparelhos reais antes de ir para a `main`.
 
 ### Quando o app entender errado
 

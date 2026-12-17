@@ -16,6 +16,7 @@ import { TextField } from '@/shared/ui/TextField';
 
 import { getLocalModel, isModelInstalled } from '../ai/localModel';
 import { hasDoubts, refineSpeech } from '../ai/refineSpeech';
+import { VoiceAiButton } from '../ai/VoiceAiButton';
 import { HeardChecklist } from '../components/HeardChecklist';
 import { MicButton } from '../components/MicButton';
 import { readFinishCommand } from '../parser/finishCommand';
@@ -94,7 +95,7 @@ export function RecordScreen({ template, quoteId }: RecordScreenProps) {
 
   const hasTranscript = transcript.trim() !== '';
   const status = isThinking
-    ? 'Conferindo o que você falou'
+    ? 'A IA está conferindo'
     : recognition.isListening
       ? 'Diga “finalizar” ou toque'
       : hasTranscript
@@ -164,6 +165,7 @@ export function RecordScreen({ template, quoteId }: RecordScreenProps) {
             volume={recognition.volume}
             onPress={() => void toggleMic()}
           />
+          <VoiceAiButton />
           {hasTranscript && !recognition.isListening ? (
             <Button
               label="Gerar orçamento"

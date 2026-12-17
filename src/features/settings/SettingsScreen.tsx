@@ -1,5 +1,4 @@
 import { ProfileForm } from '@/features/profile/ProfileForm';
-import { LocalModelCard } from '@/features/voice/ai/LocalModelCard';
 import { colors } from '@/shared/theme/theme';
 import { AppText } from '@/shared/ui/AppText';
 import { Card } from '@/shared/ui/Card';
@@ -21,7 +20,6 @@ export function SettingsScreen() {
         </AppText>
         <ProfileForm />
       </Card>
-      <LocalModelCard />
     </Screen>
   );
 }
