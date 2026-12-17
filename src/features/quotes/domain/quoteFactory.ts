@@ -1,5 +1,5 @@
 import { fieldFromLabel } from '@/features/templates/domain/fieldCatalog';
-import type { Template, TemplateField } from '@/features/templates/domain/template';
+import type { CatalogService, Template, TemplateField } from '@/features/templates/domain/template';
 import type { ParsedSpeech } from '@/features/voice/parser/parseSpeech';
 import { createId } from '@/shared/utils/id';
 
@@ -102,4 +102,14 @@ export const templateFromQuote = (quote: Quote): Template => ({
   })),
   services: [],
   example: 'Mais um serviço, 100 reais. Prazo 5 dias.',
+});
+
+export const itemFromService = ({ name, details, price }: CatalogService): QuoteItem => ({
+  id: createId(),
+  name,
+  details,
+  quantity: 1,
+  unit: '',
+  unitPrice: price,
+  ...(price === 0 && { issue: 'missing-price' as const }),
 });

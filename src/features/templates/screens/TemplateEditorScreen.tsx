@@ -8,7 +8,7 @@ import { Button } from '@/shared/ui/Button';
 import { Swatches } from '@/shared/ui/Choice';
 import { ConfirmSheet } from '@/shared/ui/ConfirmSheet';
 import { Screen } from '@/shared/ui/Screen';
-import { Slip } from '@/shared/ui/Slip';
+import { Card } from '@/shared/ui/Card';
 import { TextField } from '@/shared/ui/TextField';
 import { createId } from '@/shared/utils/id';
 import { formatMoney } from '@/shared/utils/money';
@@ -96,7 +96,7 @@ export function TemplateEditorScreen({ template, isNew }: TemplateEditorScreenPr
         onChange={(color) => change({ color })}
       />
 
-      <Slip
+      <Card
         color={draft.color}
         header={<AppText variant="heading">O que vai no orçamento</AppText>}
       >
@@ -136,9 +136,9 @@ export function TemplateEditorScreen({ template, isNew }: TemplateEditorScreenPr
             setSheet({ type: 'field', field: fieldFromLabel(createId(), ''), isNew: true })
           }
         />
-      </Slip>
+      </Card>
 
-      <Slip color={draft.color} header={<AppText variant="heading">Serviços que você faz</AppText>}>
+      <Card color={draft.color} header={<AppText variant="heading">Serviços que você faz</AppText>}>
         <AppText>Quanto mais serviços aqui, melhor o app entende a sua voz.</AppText>
         <View>
           {draft.services.map((service) => (
@@ -164,7 +164,7 @@ export function TemplateEditorScreen({ template, isNew }: TemplateEditorScreenPr
             })
           }
         />
-      </Slip>
+      </Card>
 
       {!isNew && (
         <Button

@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { colors, radius, themeColors, spacing } from '@/shared/theme/theme';
+import { colors, radius, shadow, spacing } from '@/shared/theme/theme';
 import { AppText } from '@/shared/ui/AppText';
 import { Button } from '@/shared/ui/Button';
 import { Icon } from '@/shared/ui/Icon';
@@ -26,7 +26,6 @@ export function TemplatesScreen() {
             onPress={() => open(template.id)}
             style={({ pressed }) => [styles.row, pressed && styles.pressed]}
           >
-            <View style={[styles.edge, { backgroundColor: themeColors[template.color].soft }]} />
             <View style={styles.text}>
               <AppText variant="heading">{template.name}</AppText>
               <AppText color={colors.inkSoft} numberOfLines={2}>
@@ -46,12 +45,13 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    overflow: 'hidden',
     paddingRight: spacing.lg,
-    borderRadius: radius.control,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: colors.line,
     backgroundColor: colors.paper,
+    boxShadow: shadow,
   },
   pressed: { opacity: 0.6 },
-  edge: { width: 12, alignSelf: 'stretch' },
   text: { flex: 1, padding: spacing.md + 2, gap: spacing.xs },
 });

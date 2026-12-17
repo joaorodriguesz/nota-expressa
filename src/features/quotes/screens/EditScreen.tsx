@@ -2,14 +2,14 @@ import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 
-import { rememberService } from '@/features/templates/templateStore';
-import type { FieldSection } from '@/features/templates/domain/template';
+import { rememberService, useTemplate } from '@/features/templates/templateStore';
+import type { CatalogService, FieldSection } from '@/features/templates/domain/template';
 import { colors } from '@/shared/theme/theme';
 import { AppText } from '@/shared/ui/AppText';
 import { Button } from '@/shared/ui/Button';
 import { Notice } from '@/shared/ui/Notice';
 import { Screen } from '@/shared/ui/Screen';
-import { Slip } from '@/shared/ui/Slip';
+import { Card } from '@/shared/ui/Card';
 import { TextField } from '@/shared/ui/TextField';
 import { UndoBar } from '@/shared/ui/UndoBar';
 import { formatDate } from '@/shared/utils/date';
@@ -19,11 +19,17 @@ import { formatPhone, normalizePhone } from '@/shared/utils/phone';
 import { DiscountSheet } from '../components/DiscountSheet';
 import { ItemRow } from '../components/ItemRow';
 import { ItemSheet } from '../components/ItemSheet';
+import { ServicePickerSheet } from '../components/ServicePickerSheet';
 import { Totals } from '../components/Totals';
 import type { Quote, QuoteItem } from '../domain/quote';
+import { itemFromService } from '../domain/quoteFactory';
 import { updateQuote } from '../quoteStore';
 
-type OpenSheet = { type: 'item'; item: QuoteItem; isNew: boolean } | { type: 'discount' } | null;
+type OpenSheet =
+  | { type: 'item'; item: QuoteItem; isNew: boolean }
+  | { type: 'picker' }
+  | { type: 'discount' }
+  | null;
 
 const emptyItem = (): QuoteItem => ({
   id: createId(),
@@ -55,6 +61,13 @@ export function EditScreen({ quote }: { quote: Quote }) {
         : [...quote.items, item],
     });
     if (remember) void rememberService(quote.templateId, item);
+    closeSheet();
+  };
+
+  const services = useTemplate(quote.templateId)?.services ?? [];
+  const writeService = () => setSheet({ type: 'item', item: emptyItem(), isNew: true });
+  const addServices = (chosen: CatalogService[]) => {
+    change({ items: [...quote.items, ...chosen.map(itemFromService)] });
     closeSheet();
   };
 
@@ -122,7 +135,7 @@ export function EditScreen({ quote }: { quote: Quote }) {
         </Notice>
       )}
 
-      <Slip
+      <Card
         color={quote.color}
         header={
           <View>
@@ -148,10 +161,10 @@ export function EditScreen({ quote }: { quote: Quote }) {
             </AppText>
           )}
           <Button
-            label="Colocar serviço"
+            label="Adicionar serviço"
             icon="plus"
             variant="quiet"
-            onPress={() => setSheet({ type: 'item', item: emptyItem(), isNew: true })}
+            onPress={() => (services.length > 0 ? setSheet({ type: 'picker' }) : writeService())}
           />
           <Totals quote={quote} onEditDiscount={() => setSheet({ type: 'discount' })} />
         </View>
@@ -178,7 +191,7 @@ export function EditScreen({ quote }: { quote: Quote }) {
           <AppText variant="heading">Condições</AppText>
         )}
         {renderFields('conditions', 'header')}
-      </Slip>
+      </Card>
 
       <Button
         label="Falar mais"
@@ -205,6 +218,14 @@ export function EditScreen({ quote }: { quote: Quote }) {
           isNew={sheet.isNew}
           onSave={saveItem}
           onRemove={() => removeItem(sheet.item)}
+          onClose={closeSheet}
+        />
+      )}
+      {sheet?.type === 'picker' && (
+        <ServicePickerSheet
+          services={services}
+          onAdd={addServices}
+          onWriteOther={writeService}
           onClose={closeSheet}
         />
       )}

@@ -9,9 +9,10 @@ import type { Quote } from '@/features/quotes/domain/quote';
 import { useQuotes } from '@/features/quotes/quoteStore';
 import type { Template } from '@/features/templates/domain/template';
 import { useTemplates } from '@/features/templates/templateStore';
-import { colors, radius, spacing, themeColors, TOUCH_TARGET } from '@/shared/theme/theme';
+import { colors, radius, shadow, spacing, themeColors, TOUCH_TARGET } from '@/shared/theme/theme';
 import { AppText } from '@/shared/ui/AppText';
 import { Button } from '@/shared/ui/Button';
+import { GradientFill } from '@/shared/ui/GradientFill';
 import { Icon } from '@/shared/ui/Icon';
 import { Screen } from '@/shared/ui/Screen';
 import { Sheet } from '@/shared/ui/Sheet';
@@ -59,17 +60,16 @@ export function HomeScreen() {
             onPress={() =>
               router.push({ pathname: '/record/[templateId]', params: { templateId: template.id } })
             }
-            style={({ pressed }) => [styles.generate, pressed && styles.generatePressed]}
+            style={({ pressed }) => [styles.generate, pressed && styles.pressed]}
           >
+            <GradientFill from={colors.heroFrom} to={colors.heroTo} />
             <View style={styles.mic}>
-              <Icon name="microphone" size={72} color={colors.brand} />
+              <Icon name="microphone" size={60} color={colors.onMic} />
             </View>
-            <AppText variant="hero" align="center" color={colors.onBrand}>
+            <AppText variant="hero" align="center">
               Gerar orçamento
             </AppText>
-            <AppText align="center" color={colors.onBrand}>
-              Toque, fale e diga “finalizar”
-            </AppText>
+            <AppText align="center">Toque, fale e diga “finalizar”</AppText>
           </Pressable>
           <TemplateRow template={template} action="Trocar" onPress={() => setIsChoosing(true)} />
         </>
@@ -101,6 +101,7 @@ export function HomeScreen() {
               <TemplateRow
                 key={option.id}
                 template={option}
+                isSelected={option.id === template?.id}
                 onPress={() => {
                   setChosenId(option.id);
                   setIsChoosing(false);
@@ -117,17 +118,19 @@ export function HomeScreen() {
 interface TemplateRowProps {
   template: Template;
   action?: string;
+  isSelected?: boolean;
   onPress: () => void;
 }
 
-function TemplateRow({ template, action, onPress }: TemplateRowProps) {
+function TemplateRow({ template, action, isSelected, onPress }: TemplateRowProps) {
   return (
     <Pressable
       role="button"
       onPress={onPress}
       style={({ pressed }) => [
         styles.template,
-        { backgroundColor: themeColors[template.color].soft },
+        action ? { backgroundColor: themeColors[template.color].soft } : styles.option,
+        isSelected && styles.optionSelected,
         pressed && styles.pressed,
       ]}
     >
@@ -150,16 +153,15 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xxl,
     paddingHorizontal: spacing.lg,
     borderRadius: radius.sheet,
-    backgroundColor: colors.brand,
+    overflow: 'hidden',
   },
-  generatePressed: { backgroundColor: colors.brandPressed },
   mic: {
-    width: 128,
-    height: 128,
+    width: 112,
+    height: 112,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.round,
-    backgroundColor: colors.ink,
+    backgroundColor: colors.mic,
   },
   template: {
     minHeight: TOUCH_TARGET + 4,
@@ -170,6 +172,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     borderRadius: radius.control,
   },
+  option: {
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.paper,
+    boxShadow: shadow,
+  },
+  optionSelected: { borderColor: colors.brandTint, backgroundColor: colors.brandTint },
   pressed: { opacity: 0.7 },
   list: { gap: spacing.md },
 });

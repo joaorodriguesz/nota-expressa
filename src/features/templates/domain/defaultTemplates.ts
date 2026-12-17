@@ -1,6 +1,8 @@
 import { fieldFromCatalog } from './fieldCatalog';
 import type { CatalogService, Template } from './template';
 
+export const DEFAULT_VALIDITY = '7 dias';
+
 const service = (id: string, name: string, details = ''): CatalogService => ({
   id,
   name,
@@ -60,7 +62,7 @@ export const DEFAULT_TEMPLATES: Template[] = [
         'maintenance',
         'A vitrificação requer cuidados específicos. As orientações serão fornecidas na entrega.',
       ),
-      fieldFromCatalog('validity', '10 dias'),
+      fieldFromCatalog('validity', DEFAULT_VALIDITY),
     ],
   },
   {
@@ -80,7 +82,7 @@ export const DEFAULT_TEMPLATES: Template[] = [
       fieldFromCatalog('address'),
       fieldFromCatalog('deadline'),
       fieldFromCatalog('payment'),
-      fieldFromCatalog('validity', '15 dias'),
+      fieldFromCatalog('validity', DEFAULT_VALIDITY),
     ],
   },
   {
@@ -101,6 +103,7 @@ export const DEFAULT_TEMPLATES: Template[] = [
       fieldFromCatalog('deadline'),
       fieldFromCatalog('warranty', '90 dias'),
       fieldFromCatalog('payment'),
+      fieldFromCatalog('validity', DEFAULT_VALIDITY),
     ],
   },
   {
@@ -121,6 +124,7 @@ export const DEFAULT_TEMPLATES: Template[] = [
       fieldFromCatalog('deadline'),
       fieldFromCatalog('warranty', '90 dias'),
       fieldFromCatalog('payment'),
+      fieldFromCatalog('validity', DEFAULT_VALIDITY),
     ],
   },
   {
@@ -141,6 +145,7 @@ export const DEFAULT_TEMPLATES: Template[] = [
       fieldFromCatalog('deadline'),
       fieldFromCatalog('warranty', '90 dias'),
       fieldFromCatalog('payment'),
+      fieldFromCatalog('validity', DEFAULT_VALIDITY),
     ],
   },
   {
@@ -160,6 +165,7 @@ export const DEFAULT_TEMPLATES: Template[] = [
       fieldFromCatalog('address'),
       fieldFromCatalog('payment'),
       fieldFromCatalog('notes'),
+      fieldFromCatalog('validity', DEFAULT_VALIDITY),
     ],
   },
   {

@@ -5,7 +5,7 @@ import { Animated, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { colors, radius } from '@/shared/theme/theme';
 import { Icon } from '@/shared/ui/Icon';
 
-const SIZE = 128;
+const SIZE = 112;
 const MAX_GROWTH = 0.45;
 
 interface MicButtonProps {
@@ -41,7 +41,7 @@ export function MicButton({ isListening, volume, onPress }: MicButtonProps) {
         onPress={press}
         style={({ pressed }) => [styles.button, pressed && styles.pressed]}
       >
-        <Icon name={isListening ? 'check-bold' : 'microphone'} size={64} color={colors.onBrand} />
+        <Icon name={isListening ? 'check-bold' : 'microphone'} size={54} color={colors.onMic} />
       </Pressable>
     </View>
   );
@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
     height: SIZE,
     borderRadius: radius.round,
     backgroundColor: colors.brand,
-    opacity: 0.35,
+    opacity: 0.25,
   },
   button: {
     width: SIZE,
@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.round,
-    backgroundColor: colors.brand,
+    backgroundColor: colors.mic,
   },
-  pressed: { backgroundColor: colors.brandPressed },
+  pressed: { backgroundColor: colors.stage },
 });

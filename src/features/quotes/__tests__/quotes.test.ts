@@ -3,7 +3,7 @@ import { parseSpeech } from '@/features/voice/parser/parseSpeech';
 
 import { discountAmount, quoteTotal } from '../domain/calculations';
 import { searchQuotes } from '../domain/history';
-import { createDelivery, createQuote, mergeSpeech } from '../domain/quoteFactory';
+import { createDelivery, createQuote, itemFromService, mergeSpeech } from '../domain/quoteFactory';
 
 const template = DEFAULT_TEMPLATES[0]!;
 const quoteFrom = (transcript: string, existingCodes: string[] = []) =>
@@ -18,7 +18,7 @@ describe('createQuote', () => {
   });
 
   it('fills fields that were not spoken with the template default', () => {
-    expect(quote.fields.find((field) => field.id === 'validity')?.value).toBe('10 dias');
+    expect(quote.fields.find((field) => field.id === 'validity')?.value).toBe('7 dias');
   });
 
   it('adds a common field that was spoken but is not in the template', () => {
@@ -84,4 +84,10 @@ describe('searchQuotes', () => {
     expect(searchQuotes(all, '', 'sent')).toEqual([sent]);
     expect(searchQuotes(all, '', 'pending')).toEqual([pending]);
   });
+});
+
+it('asks for the price when a service picked from the list has none', () => {
+  const service = { id: 's', name: 'Polimento', details: '', price: 0 };
+  expect(itemFromService(service).issue).toBe('missing-price');
+  expect(itemFromService({ ...service, price: 45000 })).not.toHaveProperty('issue');
 });

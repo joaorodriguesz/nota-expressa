@@ -16,7 +16,7 @@ const palette: Record<
     background: colors.paper,
     pressed: colors.brandTint,
     text: colors.ink,
-    border: colors.ink,
+    border: colors.outline,
   },
   quiet: { background: 'transparent', pressed: colors.brandTint, text: colors.link },
   danger: { background: 'transparent', pressed: colors.dangerTint, text: colors.danger },
@@ -48,7 +48,7 @@ export function Button({
       style={({ pressed }) => [
         styles.base,
         { backgroundColor: pressed ? tone.pressed : tone.background },
-        tone.border ? { borderWidth: 2, borderColor: tone.border } : null,
+        tone.border ? { borderWidth: 1.5, borderColor: tone.border } : null,
         disabled && styles.disabled,
         style,
       ]}

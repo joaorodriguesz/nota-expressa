@@ -1,9 +1,9 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { colors, radius, spacing } from '@/shared/theme/theme';
+import { colors, radius, shadow, spacing } from '@/shared/theme/theme';
 import { AppText } from '@/shared/ui/AppText';
 import { Avatar } from '@/shared/ui/Avatar';
-import { Icon } from '@/shared/ui/Icon';
+import { Badge } from '@/shared/ui/Badge';
 import { formatMoment } from '@/shared/utils/date';
 import { formatMoney } from '@/shared/utils/money';
 
@@ -13,7 +13,6 @@ import type { Quote } from '../domain/quote';
 
 export function QuoteRow({ quote, onPress }: { quote: Quote; onPress: () => void }) {
   const delivery = lastDelivery(quote);
-  const statusColor = delivery ? colors.link : colors.warning;
   return (
     <Pressable
       role="button"
@@ -22,18 +21,22 @@ export function QuoteRow({ quote, onPress }: { quote: Quote; onPress: () => void
     >
       <Avatar name={quote.clientName} color={quote.color} />
       <View style={styles.body}>
-        <View style={styles.top}>
-          <AppText variant="button" style={styles.fill} numberOfLines={1}>
+        <View style={styles.line}>
+          <AppText variant="bodyBold" style={styles.fill} numberOfLines={1}>
             {quote.clientName || 'Cliente sem nome'}
           </AppText>
-          <AppText variant="button">{formatMoney(quoteTotal(quote))}</AppText>
+          <AppText variant="bodyBold">{formatMoney(quoteTotal(quote))}</AppText>
         </View>
-        <AppText color={colors.inkSoft}>Gerado {formatMoment(quote.createdAt)}</AppText>
-        <View style={styles.status}>
-          <Icon name={delivery ? 'check-all' : 'clock-outline'} size={22} color={statusColor} />
-          <AppText variant="label" color={statusColor} style={styles.fill}>
-            {delivery ? `Enviado ${formatMoment(delivery.sentAt)}` : 'Ainda não enviado'}
+        <View style={styles.line}>
+          <AppText variant="small" color={colors.inkSoft} style={styles.fill}>
+            {delivery
+              ? `Enviado ${formatMoment(delivery.sentAt)}`
+              : `Gerado ${formatMoment(quote.createdAt)}`}
           </AppText>
+          <Badge
+            tone={delivery ? 'success' : 'warning'}
+            label={delivery ? 'Enviado' : 'Não enviado'}
+          />
         </View>
       </View>
     </Pressable>
@@ -47,11 +50,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     padding: spacing.md + 2,
-    borderRadius: radius.control,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: colors.line,
     backgroundColor: colors.paper,
+    boxShadow: shadow,
   },
   pressed: { opacity: 0.6 },
-  body: { flex: 1, gap: 2 },
-  top: { flexDirection: 'row', gap: spacing.md },
-  status: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  body: { flex: 1, gap: spacing.xs },
+  line: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
 });

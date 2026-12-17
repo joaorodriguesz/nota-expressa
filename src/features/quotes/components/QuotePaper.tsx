@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import type { Profile } from '@/features/profile/profileStore';
 import type { FieldSection } from '@/features/templates/domain/template';
-import { colors, spacing, themeColors } from '@/shared/theme/theme';
+import { colors, radius, shadow, spacing, themeColors } from '@/shared/theme/theme';
 import { AppText } from '@/shared/ui/AppText';
 import { formatDate } from '@/shared/utils/date';
 import { formatDocument } from '@/shared/utils/document';
@@ -94,10 +94,18 @@ function Info({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  paper: { padding: spacing.lg + 2, gap: spacing.lg, backgroundColor: colors.paper },
+  paper: {
+    padding: spacing.lg,
+    gap: spacing.lg,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.paper,
+    boxShadow: shadow,
+  },
   header: { gap: 2, paddingBottom: spacing.md, borderBottomWidth: 3 },
   section: { gap: spacing.md },
-  band: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
+  band: { borderRadius: 8, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   item: {
     flexDirection: 'row',
     gap: spacing.md,

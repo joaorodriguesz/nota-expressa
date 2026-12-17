@@ -25,7 +25,11 @@ export function Choice<T extends string>({ label, options, value, onChange }: Ch
             onPress={() => onChange(option.value)}
             style={[styles.option, isSelected && styles.selected]}
           >
-            <AppText variant="label" align="center" color={isSelected ? colors.onDark : colors.ink}>
+            <AppText
+              variant="label"
+              align="center"
+              color={isSelected ? colors.onBrand : colors.ink}
+            >
               {option.label}
             </AppText>
           </Pressable>
@@ -75,19 +79,17 @@ export function Swatches<T extends string>({ label, options, value, onChange }: 
 const styles = StyleSheet.create({
   group: {
     flexDirection: 'row',
-    gap: spacing.xs,
-    padding: spacing.xs,
-    borderRadius: radius.control,
-    backgroundColor: colors.brandTint,
+    gap: spacing.sm,
   },
   option: {
     flex: 1,
     minHeight: 52,
     justifyContent: 'center',
     paddingHorizontal: spacing.xs,
-    borderRadius: radius.control - 4,
+    borderRadius: radius.control,
+    backgroundColor: colors.muted,
   },
-  selected: { backgroundColor: colors.ink },
+  selected: { backgroundColor: colors.brand },
   swatchField: { gap: spacing.sm },
   swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   swatch: {

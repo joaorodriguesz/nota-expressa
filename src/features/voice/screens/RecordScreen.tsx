@@ -1,16 +1,17 @@
 import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { addQuoteFromSpeech, completeQuoteFromSpeech } from '@/features/quotes/quoteStore';
 import type { Template } from '@/features/templates/domain/template';
-import { colors, spacing } from '@/shared/theme/theme';
+import { colors, radius, spacing } from '@/shared/theme/theme';
 import { AppText } from '@/shared/ui/AppText';
 import { Button } from '@/shared/ui/Button';
 import { Notice } from '@/shared/ui/Notice';
 import { BackButton } from '@/shared/ui/Screen';
-import { Slip } from '@/shared/ui/Slip';
+import { Card } from '@/shared/ui/Card';
 import { TextField } from '@/shared/ui/TextField';
 
 import { HeardChecklist } from '../components/HeardChecklist';
@@ -93,25 +94,28 @@ export function RecordScreen({ template, quoteId }: RecordScreenProps) {
       : 'Toque para falar';
 
   return (
-    <SafeAreaView style={styles.stage}>
-      <BackButton color={colors.onDark} />
+    <SafeAreaView style={styles.screen} edges={['bottom']}>
+      <StatusBar style="light" />
+      <SafeAreaView style={styles.topBar} edges={['top']}>
+        <BackButton color={colors.onDark} />
+      </SafeAreaView>
       <ScrollView
         ref={scroll}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         onContentSizeChange={keepLastWordsVisible}
       >
-        <Slip color={template.color} header={<AppText variant="heading">{template.name}</AppText>}>
+        <Card color={template.color} header={<AppText variant="heading">{template.name}</AppText>}>
           <HeardChecklist template={template} speech={speech} />
-        </Slip>
+        </Card>
         {recognition.errorMessage && !isTyping && (
           <Notice tone="warning" icon="microphone-off">
             {recognition.errorMessage}
           </Notice>
         )}
         {!isTyping && (
-          <View aria-live="polite">
-            <AppText color={hasTranscript ? colors.onDark : colors.onDarkSoft}>
+          <View aria-live="polite" style={styles.transcript}>
+            <AppText color={hasTranscript ? colors.ink : colors.inkSoft}>
               {hasTranscript ? transcript : `Diga assim: “${template.example}”`}
             </AppText>
           </View>
@@ -144,7 +148,7 @@ export function RecordScreen({ template, quoteId }: RecordScreenProps) {
         </View>
       ) : (
         <View style={styles.controls}>
-          <AppText variant="heading" color={colors.onDark} align="center">
+          <AppText variant="heading" align="center">
             {status}
           </AppText>
           <MicButton
@@ -175,13 +179,13 @@ export function RecordScreen({ template, quoteId }: RecordScreenProps) {
 }
 
 const styles = StyleSheet.create({
-  stage: { flex: 1, backgroundColor: colors.stage },
+  screen: { flex: 1, backgroundColor: colors.desk },
+  topBar: { backgroundColor: colors.stage },
   content: {
     width: '100%',
     maxWidth: 640,
     alignSelf: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.lg,
+    padding: spacing.lg,
     gap: spacing.lg,
   },
   controls: {
@@ -190,10 +194,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingBottom: spacing.md,
   },
+  transcript: { padding: spacing.lg, borderRadius: radius.control, backgroundColor: colors.muted },
   typing: {
     padding: spacing.lg,
     gap: spacing.md,
-    backgroundColor: colors.desk,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+    backgroundColor: colors.paper,
   },
   wide: { alignSelf: 'stretch' },
 });
