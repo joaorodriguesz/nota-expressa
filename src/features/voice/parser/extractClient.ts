@@ -5,7 +5,7 @@ import { BOUNDARY, cutOut, type Extraction } from './boundary';
 const TRIGGERS = [
   /\b(?:o |a )?(?:nome d[oa] )?cliente(?: e| se chama)?(?: o| a)?[:\s]+/,
   /\b(?:orcamento|nota|pedido|proposta)(?: de servico)?(?: ai| aqui| novo| nova)? (?:e )?(?:para|pra|pro|do|da|de)(?: o| a)?(?: cliente)?\s+/,
-  /^\s*(?:e )?(?:para|pra|pro)(?: o| a)?(?: cliente)?\s+/,
+  /^\s*(?:(?:entao|oi|ola|opa|bom dia|boa tarde|boa noite)[\s,.]+)*(?:e )?(?:para|pra|pro)(?: o| a)?(?: cliente)?\s+/,
 ];
 const TITLES = new Set(['seu', 'dona', 'senhor', 'senhora', 'doutor', 'doutora', 'dr', 'dra']);
 const CONNECTORS = new Set(['da', 'de', 'do', 'das', 'dos']);
@@ -14,6 +14,11 @@ const MAX_NAME_WORDS = 5;
 const MAX_LOWERCASE_WORDS = 2;
 const SERVICE_WORD =
   /(?:(?:cao|coes|gem|uras?|mento)|^(?:servicos?|troca|reforma|conserto|revisao|limpeza|mao|obra|material|reparo|montagem|com|e|mais|que|vai|quer|um|uma|o|a|os|as|no|na|em|para))$/;
+
+export const formatPersonName = (words: string[]): string =>
+  words
+    .map((word) => (CONNECTORS.has(fold(word)) ? word.toLowerCase() : capitalizeFirst(word)))
+    .join(' ');
 
 /** Reads a person's name from the start of the text, returning how many characters it took. */
 function readName(text: string): { name: string; length: number } {
@@ -43,10 +48,7 @@ function readName(text: string): { name: string; length: number } {
   }
 
   while (taken.length && CONNECTORS.has(fold(taken[taken.length - 1] ?? ''))) taken.pop();
-  const name = taken
-    .map((word) => (CONNECTORS.has(fold(word)) ? word.toLowerCase() : capitalizeFirst(word)))
-    .join(' ');
-  return { name, length };
+  return { name: formatPersonName(taken), length };
 }
 
 export function extractClient(text: string): Extraction<string> {

@@ -58,6 +58,21 @@ describe('refineSpeech', () => {
     ]);
   });
 
+  it('fills fields the rules missed, but only with words that were said', async () => {
+    const speech = `${loose} ele vai pagar metade agora e o resto no cartão`;
+    const answer = {
+      client: 'Anderson',
+      fields: {
+        payment: 'metade agora e o resto no cartão',
+        notes: 'Cliente antigo',
+        vehicle: 'Gol',
+      },
+      items: [],
+    };
+    const { fields } = await ask(speech, answering(answer));
+    expect(fields).toEqual({ vehicle: 'Corolla', payment: 'Metade agora e o resto no cartão' });
+  });
+
   it.each([
     ['a price', { service: 'Lavagem detalhada', quantity: 1, reais: 150 }],
     ['a quantity', { service: 'Lavagem detalhada', quantity: 7, reais: 120 }],

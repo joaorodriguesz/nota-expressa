@@ -1,12 +1,12 @@
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useEffectEvent, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { addQuoteFromSpeech, completeQuoteFromSpeech } from '@/features/quotes/quoteStore';
 import type { Template } from '@/features/templates/domain/template';
-import { colors, radius, spacing } from '@/shared/theme/theme';
+import { colors, spacing } from '@/shared/theme/theme';
 import { AppText } from '@/shared/ui/AppText';
 import { Button } from '@/shared/ui/Button';
 import { Notice } from '@/shared/ui/Notice';
@@ -16,15 +16,24 @@ import { TextField } from '@/shared/ui/TextField';
 
 import { getLocalModel, isModelInstalled } from '../ai/localModel';
 import { hasDoubts, refineSpeech } from '../ai/refineSpeech';
-import { HeardChecklist } from '../components/HeardChecklist';
 import { MicButton } from '../components/MicButton';
+import { StepList } from '../components/StepList';
 import { readFinishCommand } from '../parser/finishCommand';
-import { parseSpeech } from '../parser/parseSpeech';
+import { interpretSpeech } from '../parser/interpretSpeech';
+import { stepsFor } from '../parser/steps';
 import { useSpeechRecognition } from '../recognition/useSpeechRecognition';
 import { vocabularyFor } from '../recognition/vocabulary';
 
 /** Pause after "finalizar" that tells the command apart from "finalizar a pintura". */
 const FINISH_DELAY_MS = 900;
+
+const VISIBLE_CHARACTERS = 90;
+
+/** The end of the speech is what the user wants to check while talking. */
+const lastWords = (transcript: string): string =>
+  transcript.length > VISIBLE_CHARACTERS
+    ? `… ${transcript.slice(-VISIBLE_CHARACTERS).replace(/^\S*\s/, '')}`
+    : transcript;
 
 interface RecordScreenProps {
   template: Template;
@@ -38,7 +47,6 @@ export function RecordScreen({ template, quoteId }: RecordScreenProps) {
   const recognition = useSpeechRecognition(vocabulary);
   const [isTyping, setIsTyping] = useState(!recognition.isAvailable);
   const isFinishing = useRef(false);
-  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [isThinking, setIsThinking] = useState(false);
   const [typedText, setTypedText] = useState('');
   const { startIfAllowed } = recognition;
@@ -49,16 +57,18 @@ export function RecordScreen({ template, quoteId }: RecordScreenProps) {
   }, [startIfAllowed]);
 
   const transcript = isTyping ? typedText : recognition.transcript;
-  const speech = useMemo(
-    () => parseSpeech(readFinishCommand(transcript).text, template),
+  const steps = useMemo(() => stepsFor(template), [template]);
+  const { speech, currentStepId } = useMemo(
+    () => interpretSpeech(readFinishCommand(transcript).text, template),
     [transcript, template],
   );
+  const currentStep = steps.find((step) => step.id === currentStepId);
 
   const finish = async (spoken: string) => {
     const { text } = readFinishCommand(spoken);
     if (!text.trim() || isFinishing.current) return;
     isFinishing.current = true;
-    const parsed = parseSpeech(text, template);
+    const parsed = interpretSpeech(text, template).speech;
     setIsThinking(isModelInstalled() && hasDoubts(parsed, template));
     const result = await refineSpeech(text, parsed, template, getLocalModel);
     if (quoteId) {
@@ -89,18 +99,25 @@ export function RecordScreen({ template, quoteId }: RecordScreenProps) {
     setIsTyping(true);
   };
 
-  const keepLastWordsVisible = () => {
-    if (recognition.transcript && !isTyping) scroll.current?.scrollToEnd({ animated: true });
+  const say = (command: string) => {
+    if (isTyping) setTypedText((text) => `${text.trim()} ${command} `);
+    else recognition.insert(command);
   };
 
   const hasTranscript = transcript.trim() !== '';
-  const status = isThinking
+  const title = isThinking
     ? 'A IA está montando o orçamento'
     : recognition.isListening
-      ? 'Diga “finalizar” ou toque'
+      ? (currentStep?.question ?? 'Pode falar')
       : hasTranscript
         ? 'Toque para continuar falando'
         : 'Toque para falar';
+  const hint =
+    currentStep?.kind === 'services'
+      ? 'Diga “serviço 1”, o nome e o preço. Depois “serviço 2”.'
+      : currentStep === steps[steps.length - 1]
+        ? 'Diga “finalizar” para ver o orçamento.'
+        : 'Diga “próximo” para continuar ou “finalizar”.';
 
   return (
     <SafeAreaView style={styles.screen} edges={['bottom']}>
@@ -108,26 +125,25 @@ export function RecordScreen({ template, quoteId }: RecordScreenProps) {
       <SafeAreaView style={styles.topBar} edges={['top']}>
         <BackButton color={colors.onDark} />
       </SafeAreaView>
-      <ScrollView
-        ref={scroll}
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        onContentSizeChange={keepLastWordsVisible}
-      >
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Card color={template.color} header={<AppText variant="heading">{template.name}</AppText>}>
-          <HeardChecklist template={template} speech={speech} />
+          <StepList
+            steps={steps}
+            currentStepId={currentStepId}
+            speech={speech}
+            template={template}
+            onSelect={(step) => say(step.label)}
+          />
         </Card>
         {recognition.errorMessage && !isTyping && (
           <Notice tone="warning" icon="microphone-off">
             {recognition.errorMessage}
           </Notice>
         )}
-        {!isTyping && (
-          <View aria-live="polite" style={styles.transcript}>
-            <AppText color={hasTranscript ? colors.ink : colors.inkSoft}>
-              {hasTranscript ? transcript : `Diga assim: “${template.example}”`}
-            </AppText>
-          </View>
+        {!isTyping && hasTranscript && (
+          <AppText variant="small" color={colors.inkSoft} numberOfLines={2} ellipsizeMode="head">
+            {lastWords(transcript)}
+          </AppText>
         )}
       </ScrollView>
 
@@ -157,9 +173,16 @@ export function RecordScreen({ template, quoteId }: RecordScreenProps) {
         </View>
       ) : (
         <View style={styles.controls}>
-          <AppText variant="heading" align="center">
-            {status}
-          </AppText>
+          <View aria-live="polite">
+            <AppText variant="heading" align="center">
+              {title}
+            </AppText>
+            {!isThinking && (
+              <AppText variant="small" color={colors.inkSoft} align="center">
+                {hint}
+              </AppText>
+            )}
+          </View>
           <MicButton
             isListening={recognition.isListening}
             volume={recognition.volume}
@@ -174,13 +197,23 @@ export function RecordScreen({ template, quoteId }: RecordScreenProps) {
               style={styles.wide}
             />
           ) : (
-            <Button
-              label="Prefiro digitar"
-              icon="keyboard-outline"
-              variant="secondary"
-              onPress={() => void switchToTyping()}
-              style={styles.wide}
-            />
+            <View style={styles.actions}>
+              <Button
+                label="Digitar"
+                icon="keyboard-outline"
+                variant="secondary"
+                onPress={() => void switchToTyping()}
+                style={styles.action}
+              />
+              <Button
+                label="Próximo"
+                icon="arrow-right"
+                variant="secondary"
+                disabled={!recognition.isListening}
+                onPress={() => say('próximo')}
+                style={styles.action}
+              />
+            </View>
           )}
         </View>
       )}
@@ -204,7 +237,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingBottom: spacing.md,
   },
-  transcript: { padding: spacing.lg, borderRadius: radius.control, backgroundColor: colors.muted },
+  actions: { alignSelf: 'stretch', flexDirection: 'row', gap: spacing.sm },
+  action: { flex: 1 },
   typing: {
     padding: spacing.lg,
     gap: spacing.md,

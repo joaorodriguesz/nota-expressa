@@ -6,6 +6,8 @@ import {
 } from '@/features/templates/domain/fieldCatalog';
 import type { Template, TemplateField } from '@/features/templates/domain/template';
 
+import { fold } from '@/shared/utils/text';
+
 import { extractClient } from './extractClient';
 import { extractDiscount } from './extractDiscount';
 import { extractFields } from './extractFields';
@@ -13,7 +15,8 @@ import { extractItems, type ParsedItem } from './extractItems';
 import { extractPhone } from './extractPhone';
 import { extractVehicleFields } from './extractVehicleFields';
 import { wordsToDigits } from './numbers';
-import { applyCatalog, separateServices } from './serviceMatcher';
+import { SERVICE_START } from './serviceWords';
+import { applyCatalog, matchService, separateServices } from './serviceMatcher';
 
 export interface ParsedSpeech {
   clientName: string | null;
@@ -24,8 +27,11 @@ export interface ParsedSpeech {
   /** Common fields the user mentioned even though the template does not have them. */
   extraFields: TemplateField[];
   items: ParsedItem[];
+  /** Pieces that are neither data nor a service. They never reach the quote by themselves. */
+  leftovers: string[];
 }
 
+/** Fields people mention even when the template does not ask for them. */
 const ALWAYS_UNDERSTOOD: CatalogKey[] = [
   'address',
   'deadline',
@@ -35,7 +41,7 @@ const ALWAYS_UNDERSTOOD: CatalogKey[] = [
   'notes',
 ];
 
-function fieldsMissingFrom(template: Pick<Template, 'fields'>): TemplateField[] {
+export function fieldsMissingFrom(template: Pick<Template, 'fields'>): TemplateField[] {
   const known = new Set(template.fields.flatMap((field) => [field.label, ...field.aliases]));
   return ALWAYS_UNDERSTOOD.filter(
     (key) =>
@@ -63,6 +69,12 @@ export function parseSpeech(
   const separated = separateServices(client.rest, template.services);
   const { values, rest } = extractFields(separated, [...template.fields, ...missing]);
 
+  const found = extractItems(rest).map((item) => applyCatalog(item, template.services));
+  const isService = (item: ParsedItem) =>
+    item.issue !== 'missing-price' ||
+    matchService(item.name, template.services) !== null ||
+    fold(item.name).search(SERVICE_START) === 0;
+
   const spoken = { ...values, ...vehicle.values };
   return {
     clientName: client.value,
@@ -74,6 +86,7 @@ export function parseSpeech(
     extraFields: missing.flatMap((field) =>
       spoken[field.id] ? [{ ...field, defaultValue: spoken[field.id] ?? '' }] : [],
     ),
-    items: extractItems(rest).map((item) => applyCatalog(item, template.services)),
+    items: found.filter(isService),
+    leftovers: found.filter((item) => !isService(item)).map((item) => item.name),
   };
 }

@@ -336,4 +336,93 @@ export const CORPUS: EvaluationCase[] = [
       ],
     },
   },
+
+  // Third batch: dictation with commas and full stops, small talk and phones said in pieces.
+  detailing(
+    'Bom dia. Orçamento para o Ricardo Alves. Telefone 48, 99651, 2030. Carro é um Fiat Toro 2021, placa QJK4F55. Lavagem detalhada, 150 reais. Higienização interna, 300 reais. Muito obrigado.',
+    {
+      client: 'Ricardo Alves',
+      phone: '48996512030',
+      fields: { vehicle: 'Fiat Toro', year: '2021', plate: 'QJK-4F55' },
+      items: [
+        ['Lavagem detalhada', 1, 15000],
+        ['Higienização interna', 1, 30000],
+      ],
+    },
+  ),
+  detailing(
+    'Cliente: Sandra. Telefone: 47 98844-1122. Veículo: Renegade preto. Serviços: polimento comercial R$ 500, vitrificação R$ 900. Pagamento no cartão em 2 vezes.',
+    {
+      client: 'Sandra',
+      phone: '47988441122',
+      fields: { vehicle: 'Renegade preto', payment: 'No cartão em 2 vezes' },
+      items: [
+        ['Polimento comercial', 1, 50000],
+        ['Vitrificação de pintura', 1, 90000],
+      ],
+    },
+  ),
+  detailing(
+    'Então, é para o Fábio. O telefone dele é 48 98400 1234. É um Polo branco 2020. Ele quer uma lavagem detalhada por 130 reais e um acabamento de pneus por 45 reais. É isso.',
+    {
+      client: 'Fábio',
+      phone: '48984001234',
+      fields: { vehicle: 'Polo branco', year: '2020' },
+      items: [
+        ['Lavagem detalhada', 1, 13000],
+        ['Acabamento de pneus', 1, 4500],
+      ],
+    },
+  ),
+  detailing(
+    'Orçamento para a Dona Lourdes, telefone 30251718, Uno 2012, lavagem detalhada 90 reais, desconto de 10 reais.',
+    {
+      client: 'Dona Lourdes',
+      phone: '30251718',
+      discount: 'R$ 10,00',
+      fields: { vehicle: 'Uno', year: '2012' },
+      items: [['Lavagem detalhada', 1, 9000]],
+    },
+  ),
+  detailing(
+    'Orçamento para Cristiano Ramos. Lavagem detalhada 120, polimento comercial 450, vitrificação de pintura 650. Telefone 48 99111 2233. Prazo de 4 dias.',
+    {
+      client: 'Cristiano Ramos',
+      phone: '48991112233',
+      fields: { deadline: '4 dias' },
+      items: [
+        ['Lavagem detalhada', 1, 12000],
+        ['Polimento comercial', 1, 45000],
+        ['Vitrificação de pintura', 1, 65000],
+      ],
+    },
+  ),
+  detailing(
+    'Orçamento para Eduardo. Hilux 2023. Lavar por fora 80 reais. Limpar os bancos 200 reais. Aplicar cera 150 reais. Garantia de 3 meses.',
+    {
+      client: 'Eduardo',
+      fields: { vehicle: 'Hilux', year: '2023', warranty: '3 meses' },
+      items: [
+        ['Lavar por fora', 1, 8000],
+        ['Limpar os bancos', 1, 20000],
+        ['Aplicar cera', 1, 15000],
+      ],
+    },
+  ),
+  detailing(
+    'Orçamento para Bianca Moura, telefone quarenta e oito, nove nove sete dois um, zero três cinco oito, lavagem detalhada cento e quarenta reais.',
+    {
+      client: 'Bianca Moura',
+      phone: '48997210358',
+      items: [['Lavagem detalhada', 1, 14000]],
+    },
+  ),
+  detailing(
+    'Nota para o Seu Osvaldo. Placa MHG 2 5 8 1. Corsa 2008. Polimento comercial 380 reais. O pagamento vai ser em dinheiro.',
+    {
+      client: 'Seu Osvaldo',
+      fields: { vehicle: 'Corsa', year: '2008', plate: 'MHG-2581', payment: 'Em dinheiro' },
+      items: [['Polimento comercial', 1, 38000]],
+    },
+  ),
 ];

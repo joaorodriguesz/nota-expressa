@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useProfile } from '@/features/profile/profileStore';
-import { openInWhatsApp, sharePdf } from '@/features/sharing/shareQuote';
+import { exportPdf, openInWhatsApp, sharePdf } from '@/features/sharing/shareQuote';
 import { useDisplay } from '@/shared/theme/display';
 import { spacing } from '@/shared/theme/theme';
 import { AppText } from '@/shared/ui/AppText';
@@ -52,6 +52,18 @@ export function PreviewScreen({ quote }: { quote: Quote }) {
     }
   };
 
+  const save = async () => {
+    setHasFailed(false);
+    setIsBusy(true);
+    try {
+      await exportPdf(quote, profile);
+    } catch {
+      // Closing the folder picker also lands here, and that is not a failure.
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
   const confirmSent = () => {
     if (attempt) void recordDelivery(quote.id, attempt.channel, attempt.startedAt);
     setAttempt(null);
@@ -72,16 +84,31 @@ export function PreviewScreen({ quote }: { quote: Quote }) {
             onPress={() => router.dismissTo('/')}
           />
         ) : (
-          <View style={[styles.actions, isLarge && styles.stacked]}>
-            <Button label="Mudar algo" icon="pencil" variant="secondary" onPress={edit} />
+          <>
             <Button
-              label="Enviar PDF"
+              label="Enviar PDF no WhatsApp"
               icon="whatsapp"
               disabled={isBusy || quote.items.length === 0}
               onPress={() => void send('pdf')}
-              style={!isLarge && styles.main}
             />
-          </View>
+            <View style={[styles.actions, isLarge && styles.stacked]}>
+              <Button
+                label="Mudar algo"
+                icon="pencil"
+                variant="secondary"
+                onPress={edit}
+                style={!isLarge && styles.action}
+              />
+              <Button
+                label="Exportar PDF"
+                icon="file-download-outline"
+                variant="secondary"
+                disabled={isBusy || quote.items.length === 0}
+                onPress={() => void save()}
+                style={!isLarge && styles.action}
+              />
+            </View>
+          </>
         )
       }
     >
@@ -143,6 +170,6 @@ export function PreviewScreen({ quote }: { quote: Quote }) {
 
 const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: spacing.sm },
-  stacked: { flexDirection: 'column-reverse' },
-  main: { flex: 1 },
+  stacked: { flexDirection: 'column' },
+  action: { flex: 1 },
 });

@@ -27,6 +27,7 @@ exports[`parseSpeech understands the example shown for "Conserto de aparelhos" 1
       "unitPrice": 12000,
     },
   ],
+  "leftovers": [],
 }
 `;
 
@@ -56,6 +57,7 @@ exports[`parseSpeech understands the example shown for "Elétrica e hidráulica"
       "unitPrice": 15000,
     },
   ],
+  "leftovers": [],
 }
 `;
 
@@ -97,6 +99,7 @@ exports[`parseSpeech understands the example shown for "Estética automotiva" 1`
       "unitPrice": 45000,
     },
   ],
+  "leftovers": [],
 }
 `;
 
@@ -126,6 +129,7 @@ exports[`parseSpeech understands the example shown for "Festas e encomendas" 1`]
       "unitPrice": 24000,
     },
   ],
+  "leftovers": [],
 }
 `;
 
@@ -155,6 +159,7 @@ exports[`parseSpeech understands the example shown for "Obra e pintura" 1`] = `
       "unitPrice": 3500,
     },
   ],
+  "leftovers": [],
 }
 `;
 
@@ -191,6 +196,7 @@ exports[`parseSpeech understands the example shown for "Oficina" 1`] = `
       "unitPrice": 25000,
     },
   ],
+  "leftovers": [],
 }
 `;
 
@@ -219,5 +225,6 @@ exports[`parseSpeech understands the example shown for "Serviço geral" 1`] = `
       "unitPrice": 20000,
     },
   ],
+  "leftovers": [],
 }
 `;

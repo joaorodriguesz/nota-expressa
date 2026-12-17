@@ -4,6 +4,7 @@ import { capitalizeFirst, collapseSpaces, escapeRegExp, fold } from '@/shared/ut
 import { BOUNDARY, cutOut } from './boundary';
 import { formatYear, YEAR } from './extractVehicle';
 import { findPrices } from './price';
+import { SERVICE_START } from './serviceWords';
 
 const DURATION =
   '(?:ate )?(?:\\d+|uma?)(?: a \\d+)? (?:dias? uteis|dias? corridos|dias?|semanas?|mes(?:es)?|horas?|anos?)';
@@ -43,10 +44,6 @@ function findMarkers(folded: string, fields: TemplateField[]): Marker[] {
       (marker, index, all) => index === 0 || marker.start >= (all[index - 1]?.valueStart ?? 0),
     );
 }
-
-/** First words of most services, used to notice where a field ends and an item begins. */
-const SERVICE_START =
-  /(?<!\S)(?:troca|conserto|reparo|limpeza|pintura|lavagem|polimento|revisao|reforma|montagem|servico|visita|mao de obra|\p{L}{3,}cao)(?!\p{L})/u;
 
 /** When an item follows the field, finds where that item starts. */
 function endBeforeItem(segment: string): number {

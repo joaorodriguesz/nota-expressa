@@ -14,6 +14,12 @@ describe('readFinishCommand', () => {
     'terminei',
     'pronto',
     'finalizar o orçamento por favor',
+    'orçamento completo',
+    'orçamento pronto',
+    'fechar orçamento',
+    'tá pronto',
+    'acabou',
+    'é só isso mesmo',
   ])('finishes on "%s"', (command) => {
     expect(readFinishCommand(`${speech} ${command}`)).toEqual({ text: speech, isFinished: true });
   });
@@ -23,6 +29,8 @@ describe('readFinishCommand', () => {
     'acabamento final 80 reais',
     'serviço pronto em 2 dias',
     'pagamento no final',
+    'polimento completo',
+    'o carro fica pronto',
   ])('keeps listening on "%s"', (text) => {
     expect(readFinishCommand(text)).toEqual({ text, isFinished: false });
   });

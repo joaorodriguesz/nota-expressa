@@ -32,7 +32,7 @@ export interface Vehicle {
 
 export const formatYear = (spoken: string): string => (spoken.match(/\d{4}/g) ?? []).join('/');
 
-const formatName = (raw: string): string =>
+export const formatVehicleName = (raw: string): string =>
   raw
     .split(/\s+/)
     .map((word) => {
@@ -52,7 +52,7 @@ export function extractVehicle(text: string): Extraction<Vehicle> {
 
   const nameStart = match.index + match[0].indexOf(match[1]);
   const name = text.slice(nameStart, nameStart + match[1].length + (match[2]?.length ?? 0));
-  const value = { name: formatName(name), year: match[3] ? formatYear(match[3]) : null };
+  const value = { name: formatVehicleName(name), year: match[3] ? formatYear(match[3]) : null };
   const before = folded.slice(0, match.index);
   const staysInText = INSIDE_PHRASE.test(before) && !AFTER_CLIENT.test(before);
   return {

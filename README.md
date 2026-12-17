@@ -56,7 +56,8 @@ src/
 2. **Melhor palpite:** o reconhecedor devolve até 5 versões e o app escolhe a que faz mais sentido para um orçamento.
 3. **Interpretação:** `parseSpeech` retira, em ordem, telefone, desconto, placa e veículo, cliente e campos. O que sobra são serviços.
 4. **Correção:** nomes mal ouvidos são comparados pelo som com os serviços do modelo ("igienização" vira "Higienização interna").
-5. **Dúvidas visíveis:** serviço sem preço ou com preço ambíguo aparece destacado, nunca é descartado.
+5. **Etapas:** `segments.ts` segue os comandos ("próximo", o nome da etapa, "serviço 1") e `interpretSpeech` entrega cada resposta à etapa certa. Quem conta tudo de uma vez cai no `parseSpeech`.
+6. **Dúvidas visíveis:** serviço sem preço ou com preço ambíguo aparece destacado. Conversa solta fica só em "Ver o que eu falei".
 
 ### IA no microfone
 

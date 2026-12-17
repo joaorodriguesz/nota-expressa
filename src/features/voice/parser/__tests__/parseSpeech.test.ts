@@ -184,6 +184,7 @@ describe('parseSpeech', () => {
       fields: {},
       extraFields: [],
       items: [],
+      leftovers: [],
     });
   });
 });

@@ -1,6 +1,7 @@
 import { fold } from '@/shared/utils/text';
 
 const NUMBER_WORDS: Record<string, number> = {
+  zero: 0,
   um: 1,
   uma: 1,
   dois: 2,

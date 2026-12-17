@@ -28,6 +28,8 @@ export interface SpeechRecognition {
   /** Starts right away only if the microphone was already allowed, so no prompt pops up unasked. */
   startIfAllowed(): Promise<void>;
   start(): Promise<void>;
+  /** Adds words as if they had been said, for buttons that do the same as a voice command. */
+  insert(words: string): void;
   /** Stops listening and resolves with everything that was said. */
   stop(): Promise<string>;
 }
@@ -44,6 +46,8 @@ export function useSpeechRecognition(vocabulary: string[]): SpeechRecognition {
 
   const confirmed = useRef('');
   const interim = useRef('');
+  /** Inserted while a phrase was still being recognized, so it has to wait its turn. */
+  const inserted = useRef('');
   const wantsToListen = useRef(false);
   const emptyRestarts = useRef(0);
   const onEnded = useRef<(() => void) | null>(null);
@@ -70,9 +74,10 @@ export function useSpeechRecognition(vocabulary: string[]): SpeechRecognition {
     if (!speechModule) return;
     const native = speechModule;
 
-    const keepInterim = () => {
-      confirmed.current = join(confirmed.current, interim.current);
+    const confirm = (text: string) => {
+      confirmed.current = join(confirmed.current, text, inserted.current);
       interim.current = '';
+      inserted.current = '';
     };
 
     const subscriptions = [
@@ -81,13 +86,12 @@ export function useSpeechRecognition(vocabulary: string[]): SpeechRecognition {
           ? pickBestTranscript(event.results, latestOptions.current.contextualStrings)
           : (event.results[0]?.transcript ?? '');
         if (event.isFinal) {
-          confirmed.current = join(confirmed.current, text);
-          interim.current = '';
+          confirm(text);
         } else {
           interim.current = text;
         }
         if (text) emptyRestarts.current = 0;
-        setTranscript(join(confirmed.current, interim.current));
+        setTranscript(join(confirmed.current, interim.current, inserted.current));
       }),
       native.addListener('volumechange', (event) => {
         setVolume(Math.min(Math.max(event.value, 0) / 10, 1));
@@ -98,7 +102,7 @@ export function useSpeechRecognition(vocabulary: string[]): SpeechRecognition {
         setErrorMessage(describeSpeechError(event.error));
       }),
       native.addListener('end', () => {
-        keepInterim();
+        confirm(interim.current);
         emptyRestarts.current += 1;
         if (wantsToListen.current && emptyRestarts.current <= MAX_EMPTY_RESTARTS) {
           native.start(latestOptions.current);
@@ -138,8 +142,17 @@ export function useSpeechRecognition(vocabulary: string[]): SpeechRecognition {
     if (permission?.granted) await start();
   }, [start]);
 
+  const insert = useCallback((words: string) => {
+    inserted.current = join(inserted.current, words);
+    if (!interim.current) {
+      confirmed.current = join(confirmed.current, inserted.current);
+      inserted.current = '';
+    }
+    setTranscript(join(confirmed.current, interim.current, inserted.current));
+  }, []);
+
   const stop = useCallback(async () => {
-    const fullTranscript = () => join(confirmed.current, interim.current);
+    const fullTranscript = () => join(confirmed.current, interim.current, inserted.current);
     if (!speechModule || !wantsToListen.current) return fullTranscript();
     wantsToListen.current = false;
     // The last words only arrive after stop(), so wait for the recognizer, but not forever.
@@ -159,6 +172,7 @@ export function useSpeechRecognition(vocabulary: string[]): SpeechRecognition {
     volume,
     startIfAllowed,
     start,
+    insert,
     stop,
   };
 }
