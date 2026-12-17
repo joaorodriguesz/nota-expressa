@@ -9,6 +9,7 @@ import type { Quote } from '@/features/quotes/domain/quote';
 import { useQuotes } from '@/features/quotes/quoteStore';
 import type { Template } from '@/features/templates/domain/template';
 import { useTemplates } from '@/features/templates/templateStore';
+import { VoiceAiButton } from '@/features/voice/ai/VoiceAiButton';
 import { useDisplay } from '@/shared/theme/display';
 import { colors, radius, shadow, spacing, themeColors } from '@/shared/theme/theme';
 import { AppText } from '@/shared/ui/AppText';
@@ -73,6 +74,7 @@ export function HomeScreen() {
             </AppText>
             <AppText align="center">Toque, fale e diga “finalizar”</AppText>
           </Pressable>
+          <VoiceAiButton />
           {templates.length > 1 && (
             <TemplateRow template={template} action="Trocar" onPress={() => setIsChoosing(true)} />
           )}

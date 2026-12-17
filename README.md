@@ -56,6 +56,15 @@ src/
 4. **Correção:** nomes mal ouvidos são comparados pelo som com os serviços do modelo ("igienização" vira "Higienização interna").
 5. **Dúvidas visíveis:** serviço sem preço ou com preço ambíguo aparece destacado, nunca é descartado.
 
+### IA no microfone
+
+As regras respondem na hora quando a pessoa fala de forma direta. Quando a fala sai solta ("ele quer lavar por fora, aí fica 120"), a IA lê a fala inteira e separa cliente, serviços e preços.
+
+- O modelo é o Qwen3 0.6B, que roda no celular com `llama.rn`. O download de cerca de 480 MB é feito uma vez, pelo botão abaixo do microfone principal.
+- Nome, quantidade ou preço que não apareça na fala é recusado. O que a IA sugere fica marcado para conferir.
+- Se ela demorar mais de 15 segundos ou falhar, vale o resultado das regras.
+- Ainda precisa ser testado em aparelhos reais.
+
 ### Quando o app entender errado
 
 Abra o orçamento, toque em "Mudar algo" e em "Ver o que eu falei". Copie a fala para `src/features/voice/evaluation/corpus.ts` com a resposta certa e rode `npm run eval:voice`. Corrija o interpretador só depois disso.

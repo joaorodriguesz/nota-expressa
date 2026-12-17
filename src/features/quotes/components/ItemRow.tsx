@@ -12,6 +12,7 @@ import type { ItemIssue, QuoteItem } from '../domain/quote';
 const ISSUE_TEXT: Record<ItemIssue, string> = {
   'missing-price': 'Falta o preço. Toque para colocar.',
   'ambiguous-price': 'Confira: o preço é de cada um ou do total?',
+  'ai-suggestion': 'A IA entendeu assim. Confira.',
 };
 
 interface ItemRowProps {

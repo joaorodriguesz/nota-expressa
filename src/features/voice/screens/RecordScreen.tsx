@@ -14,6 +14,8 @@ import { BackButton } from '@/shared/ui/Screen';
 import { Card } from '@/shared/ui/Card';
 import { TextField } from '@/shared/ui/TextField';
 
+import { getLocalModel, isModelInstalled } from '../ai/localModel';
+import { hasDoubts, refineSpeech } from '../ai/refineSpeech';
 import { HeardChecklist } from '../components/HeardChecklist';
 import { MicButton } from '../components/MicButton';
 import { readFinishCommand } from '../parser/finishCommand';
@@ -37,10 +39,12 @@ export function RecordScreen({ template, quoteId }: RecordScreenProps) {
   const [isTyping, setIsTyping] = useState(!recognition.isAvailable);
   const isFinishing = useRef(false);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [isThinking, setIsThinking] = useState(false);
   const [typedText, setTypedText] = useState('');
   const { startIfAllowed } = recognition;
 
   useEffect(() => {
+    void getLocalModel();
     void startIfAllowed();
   }, [startIfAllowed]);
 
@@ -54,7 +58,9 @@ export function RecordScreen({ template, quoteId }: RecordScreenProps) {
     const { text } = readFinishCommand(spoken);
     if (!text.trim() || isFinishing.current) return;
     isFinishing.current = true;
-    const result = parseSpeech(text, template);
+    const parsed = parseSpeech(text, template);
+    setIsThinking(isModelInstalled() && hasDoubts(parsed, template));
+    const result = await refineSpeech(text, parsed, template, getLocalModel);
     if (quoteId) {
       await completeQuoteFromSpeech(quoteId, result, text);
       router.dismissTo({ pathname: '/quote/[id]', params: { id: quoteId } });
@@ -65,6 +71,7 @@ export function RecordScreen({ template, quoteId }: RecordScreenProps) {
   };
 
   const toggleMic = async () => {
+    if (isFinishing.current) return;
     if (recognition.isListening) await finish(await recognition.stop());
     else await recognition.start();
   };
@@ -87,11 +94,13 @@ export function RecordScreen({ template, quoteId }: RecordScreenProps) {
   };
 
   const hasTranscript = transcript.trim() !== '';
-  const status = recognition.isListening
-    ? 'Diga “finalizar” ou toque'
-    : hasTranscript
-      ? 'Toque para continuar falando'
-      : 'Toque para falar';
+  const status = isThinking
+    ? 'A IA está montando o orçamento'
+    : recognition.isListening
+      ? 'Diga “finalizar” ou toque'
+      : hasTranscript
+        ? 'Toque para continuar falando'
+        : 'Toque para falar';
 
   return (
     <SafeAreaView style={styles.screen} edges={['bottom']}>
@@ -160,6 +169,7 @@ export function RecordScreen({ template, quoteId }: RecordScreenProps) {
             <Button
               label="Gerar orçamento"
               icon="check-bold"
+              disabled={isThinking}
               onPress={() => void finish(transcript)}
               style={styles.wide}
             />
