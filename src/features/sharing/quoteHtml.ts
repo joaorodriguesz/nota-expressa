@@ -25,18 +25,18 @@ const styles = (brand: string) => `
   header h1 { font-size: 26px; line-height: 1.15; color: ${brand}; text-transform: uppercase }
   header .info { text-align: right; white-space: nowrap }
   .muted { color: #69626F }
-  h2 { margin: 20px 10px 12px; font-size: 24px; color: ${brand} }
-  h3 { margin: 18px 10px 8px; font-size: 14px; color: ${brand} }
+  h2 { margin: 14px 10px 8px; font-size: 22px; color: ${brand} }
+  h3 { margin: 13px 10px 6px; font-size: 14px; color: ${brand} }
   .grid { display: flex; flex-wrap: wrap; border: 1px solid ${lighten(brand, 0.75)}; border-width: 1px 0 0 1px }
-  .cell { flex: 1 0 33.33%; padding: 10px 16px; border: 1px solid ${lighten(brand, 0.75)}; border-width: 0 1px 1px 0; page-break-inside: avoid }
+  .cell { flex: 1 0 33.33%; padding: 7px 14px; border: 1px solid ${lighten(brand, 0.75)}; border-width: 0 1px 1px 0; page-break-inside: avoid }
   .conditions .cell { flex-basis: 50% }
   .cell strong { display: block }
   table { width: 100%; border-collapse: collapse }
-  th { padding: 10px 12px; text-align: left; color: #FFF; background: ${brand} }
-  td { padding: 11px 12px; border: 1px solid ${lighten(brand, 0.75)}; vertical-align: top }
+  th { padding: 8px 12px; text-align: left; color: #FFF; background: ${brand} }
+  td { padding: 8px 12px; border: 1px solid ${lighten(brand, 0.75)}; vertical-align: top }
   tr { page-break-inside: avoid }
   .money { white-space: nowrap; font-weight: 700 }
-  .sums { margin: 14px 12px 8px auto; width: 300px }
+  .sums { margin: 8px 12px 6px auto; width: 300px }
   .sums p { display: flex; justify-content: space-between; padding: 3px 0 }
   .total { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; color: ${brand}; background: ${lighten(brand, 0.88)}; border: 1px solid ${lighten(brand, 0.6)}; font-weight: 700; page-break-inside: avoid }
   .total span:last-child { font-size: 27px }
