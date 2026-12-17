@@ -179,6 +179,11 @@ export const DEFAULT_TEMPLATES: Template[] = [
       service('limpeza-do-terreno', 'Limpeza do terreno'),
       service('mao-de-obra', 'Mão de obra'),
     ],
-    fields: [fieldFromCatalog('deadline'), fieldFromCatalog('payment'), fieldFromCatalog('notes')],
+    fields: [
+      fieldFromCatalog('deadline'),
+      fieldFromCatalog('payment'),
+      fieldFromCatalog('notes'),
+      fieldFromCatalog('validity', DEFAULT_VALIDITY),
+    ],
   },
 ];
