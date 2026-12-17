@@ -71,6 +71,7 @@ export function RecordScreen({ template, quoteId }: RecordScreenProps) {
   };
 
   const toggleMic = async () => {
+    if (isFinishing.current) return;
     if (recognition.isListening) await finish(await recognition.stop());
     else await recognition.start();
   };
@@ -168,6 +169,7 @@ export function RecordScreen({ template, quoteId }: RecordScreenProps) {
             <Button
               label="Gerar orçamento"
               icon="check-bold"
+              disabled={isThinking}
               onPress={() => void finish(transcript)}
               style={styles.wide}
             />
